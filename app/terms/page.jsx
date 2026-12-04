@@ -4,6 +4,8 @@ import { categories, getCategoryById } from "@/lib/categories";
 import { terms } from "@/data/terms";
 import CommentSection from "@/components/CommentSection";
 import ResourcePagination from "@/components/ResourcePagination";
+import TermExplanation from "@/components/TermExplanation";
+import { matchesTermSearch } from "@/lib/termSearch";
 
 export const metadata = {
   title: "术语表 | 译研知识库",
@@ -26,19 +28,7 @@ export default async function TermsPage({ searchParams }) {
   const isZh = lang !== "en";
   const termCategories = categories.filter((item) => item.id === "all" || terms.some((term) => term.category === item.id));
   const filteredTerms = terms
-    .filter((term) => {
-      const matchCategory = category === "all" || term.category === category;
-      const text = [
-        term.termZh,
-        term.termEn,
-        term.definitionZh,
-        term.definitionEn,
-        ...term.mistakesZh,
-        ...term.mistakesEn,
-        ...term.related
-      ].join(" ").toLowerCase();
-      return matchCategory && (!q || text.includes(q));
-    })
+    .filter((term) => matchesTermSearch(term, q, category))
     .sort((a, b) => {
       const left = isZh ? a.termZh : a.termEn;
       const right = isZh ? b.termZh : b.termEn;
@@ -63,7 +53,7 @@ export default async function TermsPage({ searchParams }) {
           <input type="hidden" name="lang" value={lang} />
           <input type="hidden" name="category" value={category} />
           <p className="panel-title">{isZh ? "搜索术语" : "Search Terms"}</p>
-          <input className="search-box" name="q" defaultValue={q} placeholder={isZh ? "中文、英文、定义或相关概念" : "Chinese, English, definition, or related concept"} />
+          <input className="search-box" name="q" defaultValue={q} aria-label={isZh ? "搜索术语、解释或例子" : "Search terms, explanations, or examples"} placeholder={isZh ? "术语、解释、例子或相关概念" : "Term, explanation, example, or related concept"} />
           <button className="primary-button" style={{ marginTop: 12 }} type="submit"><Search size={16} /> {isZh ? "搜索" : "Search"}</button>
         </form>
 
@@ -90,8 +80,8 @@ export default async function TermsPage({ searchParams }) {
           <h1>{isZh ? "中英术语表" : "Bilingual Terminology"}</h1>
           <p>
             {isZh
-              ? "固定核心术语、双语定义、常见误区与相邻概念，并把每个术语连接回完整文章。"
-              : "Stabilize core terms, bilingual definitions, common mistakes, and neighboring concepts, with every term linked to a full article."}
+              ? "先用白话理解，再看一个例子；专业定义可以展开阅读。例子为教学示意，可搜索术语、解释和例子中的词语。"
+              : "Start with a plain explanation and an illustrative example, then expand the formal definition. Search across terms, explanations, and examples."}
           </p>
           <div className="resource-stat-row compact">
             <div><strong>{terms.length}</strong><span>{isZh ? "全部术语" : "All terms"}</span></div>
@@ -122,7 +112,7 @@ export default async function TermsPage({ searchParams }) {
                     </div>
                     <strong>{isZh ? term.termEn : term.termZh}</strong>
                   </div>
-                  <p>{isZh ? term.definitionZh : term.definitionEn}</p>
+                  <TermExplanation term={term} isZh={isZh} />
                   <div className="meta-row">
                     <span className="pill">{isZh ? termCategory.zh : termCategory.en}</span>
                     {term.related.map((item) => <span className="pill" key={item}>{item}</span>)}

@@ -6,7 +6,7 @@ Do not put credentials, user records, or exploitable account details in a public
 
 ## Release boundary
 
-This code starter starts with a new Git history. It includes two newly authored examples, not an export of the complete knowledge library. Database schemas are included; database rows, environment files, deployment settings, historical Git objects, logs, local backups and private research materials are not.
+This project was started with a new Git history. It now includes 26 independently authored public learning notes and original exercises, not an export of the private knowledge library. The exact article allowlist is maintained in `data/openLearning/catalog.js` and shared by the demo route guard and release check. Database schemas are included; database rows, environment files, deployment settings, old private Git history, logs, local backups and private research materials are not.
 
 The release check rejects common credential patterns and unexpected content files. It is deliberately conservative and is not a substitute for a dedicated secret scanner, dependency audit or penetration test. Never add a real credential to satisfy a demo.
 

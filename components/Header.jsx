@@ -164,6 +164,7 @@ export default function Header({ readOnlyDemo = false }) {
                 <summary><LibraryBig size={18} />{isZh ? "研究资源" : "Resources"}<ChevronDown size={14} /></summary>
                 <div className="journal-nav-dropdown">
                   {navLink("/terms", isZh ? "术语表" : "Terminology", Tags)}
+                  {navLink("/practice", isZh ? "动手练习" : "Practice", BookOpen)}
                   {navLink("/methods", isZh ? "研究方法" : "Methods", BarChart3)}
                   {navLink("/tools", isZh ? "工具教程" : "Tools", Wrench)}
                   {navLink("/search", isZh ? "智能检索" : "AI Search", Sparkles)}

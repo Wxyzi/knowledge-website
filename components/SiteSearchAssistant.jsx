@@ -15,17 +15,17 @@ import {
 import AiAnswerModeToggle from "@/components/AiAnswerModeToggle";
 
 const exampleQuestionsZh = [
-  "二语习得中的任务型教学有什么特点？",
-  "BERTopic 主题建模适合解决什么问题？",
-  "语料库方法如何用于话语分析？",
-  "效应量和统计显著性有什么区别？"
+  "怎样比较两份语料的词频？",
+  "相关为什么不等于因果？",
+  "翻译记忆库和术语库有什么区别？",
+  "怎样核查 AI 回答的依据？"
 ];
 
 const exampleQuestionsEn = [
-  "How does task-based teaching support second language acquisition?",
-  "What research questions suit BERTopic topic modeling?",
-  "How can corpus methods support discourse analysis?",
-  "How do effect size and statistical significance differ?"
+  "How can I compare corpus frequencies?",
+  "Why does correlation not establish causation?",
+  "How do translation memory and termbases differ?",
+  "How can I verify evidence in an AI answer?"
 ];
 
 const commonSearchTerms = [
@@ -328,25 +328,25 @@ export default function SiteSearchAssistant({
     <section className={`search-assistant-shell ${isHome ? "home-search-assistant" : ""}`}>
       <div className={`search-assistant-panel ${isHome ? "journal-search-panel" : "card"}`}>
         <div className="search-assistant-head">
-          {!isHome ? <span className="badge"><Sparkles size={15} /> {isZh ? "智能检索" : "AI Search"}</span> : null}
+          {!isHome ? <span className="badge"><Search size={15} /> {isZh ? "知识检索" : "Knowledge Search"}</span> : null}
           <h2>
             {isHome
               ? (isZh ? "智能检索" : "Research search")
-              : (isZh ? "检索知识并生成回答" : "Retrieve Knowledge and Generate an Answer")}
+              : (aiAvailable ? (isZh ? "检索知识并生成回答" : "Retrieve Knowledge and Generate an Answer") : (isZh ? "找到你想读的知识" : "Find something to understand"))}
           </h2>
           {!isHome ? <p>
-            {isZh
-              ? (isHome ? "可选择只依据本站文章，或在站内依据上补充 GLM 通用知识。" : "先定位站内知识，再按所选范围生成回答；普通检索始终可用。")
-              : (isHome ? "Choose a site-grounded answer or supplement site evidence with GLM general knowledge." : "Retrieve site knowledge first, then answer within the selected scope. Standard search remains available.")}
+            {aiAvailable
+              ? (isZh ? "先定位站内知识，再按所选范围生成回答；普通检索始终可用。" : "Retrieve site knowledge first, then answer within the selected scope. Standard search remains available.")
+              : (isZh ? "输入一个概念或问题，找到相关笔记；也可以从下面的示例开始。" : "Enter a concept or question to find related notes, or start with an example below.")}
           </p> : null}
         </div>
 
-        <AiAnswerModeToggle
+        {aiAvailable && <AiAnswerModeToggle
           value={answerMode}
           onChange={setAnswerMode}
           lang={lang}
           disabled={aiState === "loading"}
-        />
+        />}
 
         <form className="site-search-form" role="search" aria-label={isZh ? "站内知识检索" : "Site knowledge search"} onSubmit={handleSubmit}>
           <input
@@ -360,7 +360,7 @@ export default function SiteSearchAssistant({
           />
           <div className="site-search-actions">
             <button className="secondary-button" type="submit"><Search size={16} /> {isHome ? (isZh ? "查找文章" : "Find Articles") : (isZh ? "普通检索" : "Search")}</button>
-            <button
+            {aiAvailable && <button
               className="primary-button"
               type="button"
               onClick={requestAiAnswer}
@@ -371,7 +371,7 @@ export default function SiteSearchAssistant({
               {aiState === "loading"
                 ? (isZh ? "生成中" : "Generating")
                 : (isZh ? "AI 回答" : "AI Answer")}
-            </button>
+            </button>}
           </div>
         </form>
 
@@ -383,15 +383,15 @@ export default function SiteSearchAssistant({
           ))}
         </div>
 
-        <p className="ai-history-disclosure">
+        {aiAvailable && <p className="ai-history-disclosure">
           <ShieldCheck size={14} />
           {isZh
             ? "AI 问答会保存到你的账号记录中，方便回顾和继续对话；你可以随时删除。"
             : "AI questions and answers are saved to your account for review and follow-up, and can be deleted at any time."}
           <Link href={`/ai-history?lang=${lang}`}>{isZh ? "查看记录" : "View History"} <Clock3 size={13} /></Link>
-        </p>
+        </p>}
 
-        <section className={`ai-answer-panel ai-answer-state-${aiState}`} aria-live="polite" aria-busy={aiState === "loading"}>
+        {aiAvailable && <section className={`ai-answer-panel ai-answer-state-${aiState}`} aria-live="polite" aria-busy={aiState === "loading"}>
           <div className="ai-answer-heading">
             <div>
               <span>
@@ -472,7 +472,7 @@ export default function SiteSearchAssistant({
               </div>
             </>
           ) : null}
-        </section>
+        </section>}
 
         {!isHome ? (
           <div className="search-result-summary" aria-live="polite">
@@ -538,15 +538,15 @@ export default function SiteSearchAssistant({
           </div>
           <div>
             <BookOpenCheck size={17} />
-            <p>{isZh ? "AI 回答可选择仅知识库，或结合 GLM 通用知识。" : "AI Answer can use only the site or combine it with GLM general knowledge."}</p>
+            <p>{aiAvailable ? (isZh ? "AI 回答可选择仅知识库，或结合模型已有知识。" : "AI Answer can use the site alone or combine it with the model's existing knowledge.") : (isZh ? "试试短关键词，例如‘语料库’‘反馈’‘因果’或‘术语’。" : "Try a short keyword such as corpus, feedback, causation, or terminology.")}</p>
           </div>
           <div>
             <BookOpenCheck size={17} />
-            <p>{isZh ? "综合知识不等于实时联网；最新信息仍需外部核验。" : "Hybrid knowledge is not live web search; verify recent information externally."}</p>
+            <p>{isZh ? "打开文章查看例子、练习和来源，别只阅读搜索摘要。" : "Open a note to read its examples, exercises, and sources rather than relying only on the search summary."}</p>
           </div>
           <div>
             <BookOpenCheck size={17} />
-            <p>{isZh ? "使用 AI 回答时，问题与相关知识片段会发送给 OpenCode Go；普通检索不会。" : "AI Answer sends the question and relevant excerpts to OpenCode Go. Standard search does not."}</p>
+            <p>{aiAvailable ? (isZh ? "使用 AI 回答时，问题与相关知识片段会发送给 OpenCode Go；普通检索不会。" : "AI Answer sends the question and relevant excerpts to OpenCode Go. Standard search does not.") : (isZh ? "术语页还可以搜索白话解释和例子中的词语。" : "The terminology page also searches words in plain explanations and examples.")}</p>
           </div>
         </div>
       </aside> : null}

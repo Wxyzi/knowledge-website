@@ -32,12 +32,17 @@ export default async function HelpPage({ searchParams }) {
 
   const quickLinks = [
     {
+      icon: BookOpenCheck, href: "/practice",
+      titleZh: "做一个小练习", titleEn: "Try an Exercise",
+      textZh: "八个情境，选择答案后查看解析与对应笔记。", textEn: "Eight situations with explanations and links to related notes."
+    },
+    {
       icon: Search,
       href: "/search",
       titleZh: "智能检索",
       titleEn: "AI Search",
-      textZh: "检索站内知识，也可结合 GLM 通用知识生成回答。",
-      textEn: "Retrieve site knowledge and optionally combine it with GLM general knowledge."
+      textZh: "用关键词查找笔记；启用 AI 的站点还可以根据资料生成回答。",
+      textEn: "Find notes with keywords. Sites with AI enabled can also generate answers using retrieved material."
     },
     {
       icon: Route,
@@ -52,8 +57,8 @@ export default async function HelpPage({ searchParams }) {
       href: "/terms",
       titleZh: "查询术语",
       titleEn: "Browse Terms",
-      textZh: "稳定中英术语、定义和常见误区。",
-      textEn: "Check bilingual terms, definitions, and common mistakes."
+      textZh: "先看白话解释与例子，再展开专业定义。",
+      textEn: "Read a plain explanation and example, then expand the formal definition."
     },
     {
       icon: BarChart3,
@@ -124,8 +129,8 @@ export default async function HelpPage({ searchParams }) {
     {
       qZh: "为什么我看不到文章内容？",
       qEn: "Why can't I see article content?",
-      aZh: "本站内容需要登录后查看。如果登录后仍被跳转，请确认 Supabase 配置、邮箱确认状态和浏览器登录状态。",
-      aEn: "Content is available after login. If you are still redirected, check Supabase configuration, email confirmation, and browser session status."
+      aZh: "只读演示可直接阅读公开笔记与练习；开启账号服务的站点可能要求登录。若仍无法访问，请检查登录状态或联系站点维护者。",
+      aEn: "The read-only demo opens public notes and exercises directly. Sites with account services may require sign-in. If access still fails, check your session or contact the site maintainer."
     },
     {
       qZh: "如何在任意页面切换中英文？",
@@ -148,8 +153,8 @@ export default async function HelpPage({ searchParams }) {
     {
       qZh: "智能回答会使用哪些资料？",
       qEn: "What sources does AI Answer use?",
-      aZh: "“仅知识库”只依据本站文章并显示编号引用；“综合知识”会优先检索本站文章，再由 GLM 补充模型训练中已有的通用知识。综合模式不是实时联网搜索，最新信息仍需另行核验。",
-      aEn: "Site-only mode uses site articles with numbered citations. Hybrid mode prioritizes site retrieval, then supplements it with general knowledge learned by GLM. Hybrid mode is not live web search, so verify recent information separately."
+      aZh: "启用 AI 后，“仅知识库”要求回答依据本站文章并给出引用；“综合知识”还会使用模型已有知识。两种模式都需要核查原文，综合模式不等于实时联网搜索。只读演示仅提供关键词检索。",
+      aEn: "When AI is enabled, site-only mode asks for answers grounded in site articles with citations; hybrid mode also uses the model's existing knowledge. Verify sources in either mode. Hybrid mode is not live web search, and the read-only demo provides keyword search only."
     },
     {
       qZh: "如何管理我的 AI 问答记录？",

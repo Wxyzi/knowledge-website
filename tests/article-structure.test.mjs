@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
+import { publicArticleSlugs } from "../data/openLearning/catalog.js";
 import { getAllArticles, getMarkdownHeadings, getMarkdownStructureErrors, markdownToHtml, removeLeadingTitleHeading } from "../lib/markdown.js";
 
 test("short explanations and long guides do not require a fixed chapter count", () => {
@@ -36,11 +37,11 @@ test("TOC anchors are unique and match rendered headings, including suffix colli
   assert.equal(ids.length, new Set(ids).size);
 });
 
-test("both samples retain bilingual content, valid links, and matching complete outlines", async () => {
+test("all approved public articles retain bilingual content, valid links, and matching complete outlines", async () => {
   const articles = getAllArticles();
   const slugs = new Set(articles.map((article) => article.slug));
-  assert.equal(articles.length, 2);
-  for (const slug of ["sample-research-question", "sample-evidence-note"]) {
+  assert.deepEqual([...slugs].sort(), [...publicArticleSlugs].sort());
+  for (const slug of publicArticleSlugs) {
     const article = articles.find((item) => item.slug === slug);
     assert.ok(article, slug);
     for (const body of [article.contentZh, article.contentEn]) {

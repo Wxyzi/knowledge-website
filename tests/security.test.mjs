@@ -4,14 +4,20 @@ import fs from "node:fs";
 import { safeRedirectPath } from "../lib/safeRedirect.js";
 import { isDemoRequestAllowed } from "../lib/demoAccess.js";
 import { getAiProviderConfig } from "../lib/aiProvider.js";
+import { publicArticleSlugs } from "../data/openLearning/catalog.js";
 
 test("redirects remain on the same origin", () => {
   for (const input of ["https://example.com", "//example.com", "/\\example.com", "/\n/evil", null, "javascript:alert(1)"]) assert.equal(safeRedirectPath(input), "/");
   assert.equal(safeRedirectPath("/articles/sample-evidence-note?lang=en#source"), "/articles/sample-evidence-note?lang=en#source");
 });
-test("demo opens only sample reading without any Supabase credentials", () => {
+test("demo opens only approved public reading and practice without any Supabase credentials", () => {
   const env = { DEMO_MODE: "true" };
-  assert.equal(isDemoRequestAllowed("/articles/sample-evidence-note", "GET", env), true);
+  for (const slug of publicArticleSlugs) {
+    assert.equal(isDemoRequestAllowed(`/articles/${slug}`, "GET", env), true);
+    assert.equal(isDemoRequestAllowed(`/articles/${slug}`, "HEAD", env), true);
+    assert.equal(isDemoRequestAllowed(`/articles/${slug}`, "POST", env), false);
+  }
+  assert.equal(isDemoRequestAllowed("/practice", "GET", env), true);
   for (const route of ["/admin", "/settings", "/api/ai-search", "/account", "/articles/private-note", "/ai-history"]) assert.equal(isDemoRequestAllowed(route, "GET", env), false);
   assert.equal(isDemoRequestAllowed("/", "POST", env), false);
   assert.equal(isDemoRequestAllowed("/", "GET", {}), false);

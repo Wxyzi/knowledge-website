@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
+import { publicArticleFiles } from "../data/openLearning/catalog.js";
 
 const root = process.cwd();
 const ignored = new Set([".git", "node_modules", ".next", ".vercel", ".playwright-cli", ".playwright"]);
 const allowedRoots = new Set(["app", "components", "content", "data", "lib", "public", "scripts", "supabase", "tests"]);
 const allowedFiles = new Set([".gitattributes", ".gitignore", ".env.example", "AGENTS.md", "CLAUDE.md", "LICENSE", "README.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md", "jsconfig.json", "next.config.mjs", "package.json", "package-lock.json", "proxy.js"]);
-const sampleFiles = ["content/corpus/sample-evidence-note.md", "content/methods/sample-research-question.md"];
 const allowedAssets = new Set(["public/favicon.svg", "public/fonts/source-serif-4-semibold.ttf", "public/fonts/OFL-Source-Serif-4.txt"]);
 const forbiddenFile = /(?:^|\/)(?:\.env(?:\..+)?|id_rsa|id_ed25519)$|\.(?:log|bundle|zip|bak|dump|pem|key|p12|sqlite|db|map)$/i;
 const rules = [
@@ -45,19 +45,21 @@ for (const name of new Set([...files, ...tracked])) {
   });
 }
 const actualContent = files.filter(name => name.startsWith("content/")).sort();
-if (JSON.stringify(actualContent) !== JSON.stringify(sampleFiles)) issues.push("content/: release must contain exactly the two approved samples");
+if (JSON.stringify(actualContent) !== JSON.stringify(publicArticleFiles)) issues.push("content/: release must match the explicitly approved public article manifest");
 const environment = fs.readFileSync(path.join(root, ".env.example"), "utf8");
 for (const line of environment.split(/\r?\n/)) {
   if (/^(?:\w*(?:KEY|SECRET|TOKEN)|NEXT_PUBLIC_SUPABASE_URL)=.+/.test(line)) issues.push(".env.example: credential fields must be blank");
 }
 const data = fs.readdirSync(path.join(root, "data")).sort();
-const expectedData = ["changelog.js", "knowledgeRelations.js", "learningPaths.js", "researchMethods.js", "terms.js", "toolGuides.js"];
+const expectedData = ["changelog.js", "knowledgeRelations.js", "learningPaths.js", "openLearning", "practiceQuestions.js", "researchMethods.js", "terms.js", "toolGuides.js"];
 if (JSON.stringify(data) !== JSON.stringify(expectedData)) issues.push("data/: unexpected content catalog");
+const openData = fs.readdirSync(path.join(root, "data/openLearning")).sort();
+if (JSON.stringify(openData) !== JSON.stringify(["catalog.js", "language.js", "methods.js", "translation.js"])) issues.push("data/openLearning/: unexpected catalog file");
 
 if (issues.length) {
   console.error(issues.join("\n"));
   process.exitCode = 1;
 } else {
-  console.log(`Release file check passed: ${files.length} files; exactly 2 sample articles; no matched secret patterns.`);
+  console.log(`Release file check passed: ${files.length} files; ${publicArticleFiles.length} approved public articles; no matched secret patterns.`);
   console.log("This static check does not audit dependencies, Git history, cloud permissions, or runtime vulnerabilities.");
 }

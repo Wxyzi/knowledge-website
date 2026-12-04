@@ -1,8 +1,8 @@
 export default function PrivacyPage() {
   return <section className="resource-page">
     <h1>隐私与数据 / Privacy and Data</h1>
-    <p>本代码示例不连接原网站的数据库。未配置服务时，演示仅展示两篇示例文章，不创建账号或保存互动数据。</p>
-    <p>This starter does not connect to the original website's database. Without services configured, the demo only displays two sample articles and does not save accounts or interactions.</p>
+    <p>本公开版不连接原网站的数据库。未配置服务时，可阅读已公开的双语笔记并完成入门练习，不创建账号或保存互动数据。练习选择仅在当前页面内保留，刷新或离开页面后重置。</p>
+    <p>This public edition does not connect to the original website's database. Without services configured, you can read the approved public notes and try introductory exercises without creating accounts or saving interactions. Exercise selections remain only on the current page and reset when you refresh or leave.</p>
     <h2>配置独立服务后 / When services are configured</h2>
     <p>账号、评论、收藏和问答记录保存在部署者配置的 Supabase 项目中。用户名和评论对已登录用户可见。启用 AI 时，问题、相关知识片段和最近对话上下文会发送给配置的模型服务商。</p>
     <p>Accounts, comments, favorites, and chat history are stored in the operator's Supabase project. Usernames and comments are visible to signed-in users. AI requests send the question, relevant excerpts, and recent conversation context to the configured model provider.</p>

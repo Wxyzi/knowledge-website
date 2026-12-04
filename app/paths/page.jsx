@@ -49,7 +49,7 @@ export default async function PathsPage({ searchParams }) {
   const identity = String(sp?.identity || "");
   const q = String(sp?.q || "").trim().toLowerCase();
   const category = String(sp?.category || "all");
-  const type = ["system", "topic", "all"].includes(String(sp?.type)) ? String(sp.type) : "system";
+  const type = ["system", "topic", "all"].includes(String(sp?.type)) ? String(sp.type) : "all";
   const requestedPage = Math.max(1, Number.parseInt(String(sp?.page || "1"), 10) || 1);
   const isZh = lang !== "en";
   const articles = getAllArticles();
@@ -100,8 +100,8 @@ export default async function PathsPage({ searchParams }) {
         <h1>{isZh ? "学习路径" : "Learning Paths"}</h1>
         <p>
           {isZh
-            ? "系统主路径负责建立完整领域框架，专题微路径负责快速进入具体问题。两者共同连接基础概念、研究方法与进阶应用。"
-            : "System paths build complete field frameworks, while focused paths provide quick entry into specific problems. Together they connect foundations, methods, and advanced applications."}
+              ? "从一个具体目标开始，按顺序读短篇笔记、看例子、完成练习。每条入门路径聚焦一组基础问题，可以按需选择。"
+              : "Start with a concrete goal: read short notes in order, examine examples, and try the exercises. Each introductory path focuses on a small set of foundational questions."}
         </p>
         <div className="resource-stat-row">
           <div><strong>{learningPaths.length}</strong><span>{isZh ? "全部路径" : "All paths"}</span></div>

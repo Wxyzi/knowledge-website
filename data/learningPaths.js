@@ -1,3 +1,5 @@
+import { openLearningTracks } from "./openLearning/catalog.js";
+
 export const learningPaths = [{
   id: "sample-learning-path", kind: "system", category: "methods",
   titleZh: "从问题到证据", titleEn: "From Questions to Evidence",
@@ -8,12 +10,22 @@ export const learningPaths = [{
     { order: 1, titleZh: "提出研究问题", titleEn: "Frame a question", articleSlug: "sample-research-question" },
     { order: 2, titleZh: "记录证据", titleEn: "Record evidence", articleSlug: "sample-evidence-note" }
   ]
-}];
+}, ...openLearningTracks.map(track => ({
+  id: `open-${track.category}-path`, kind: "topic", category: track.category,
+  titleZh: track.titleZh, titleEn: track.titleEn,
+  descriptionZh: track.descriptionZh, descriptionEn: track.descriptionEn,
+  audienceZh: track.audienceZh, audienceEn: track.audienceEn, advantage: "入门实践",
+  steps: track.articles.map(([articleSlug, titleZh, titleEn], index) => ({ order: index + 1, articleSlug, titleZh, titleEn }))
+}))];
 
 export const learnerEntrances = [{
   id: "sample-reader", pathId: "sample-learning-path",
   labelZh: "开始研究记录练习", labelEn: "Practice research notes",
   noteZh: "先明确问题，再检查证据。", noteEn: "Define a question, then examine the evidence."
-}];
+}, ...openLearningTracks.map(track => ({
+  id: `open-${track.category}`, pathId: `open-${track.category}-path`,
+  labelZh: track.titleZh, labelEn: track.titleEn,
+  noteZh: track.descriptionZh, noteEn: track.descriptionEn
+}))];
 
 export function getLearningPathById(id) { return learningPaths.find(item => item.id === id); }

@@ -1,6 +1,7 @@
 import "./globals.css";
 import "./journal.css";
 import "./notes.css";
+import "./learning.css";
 import localFont from "next/font/local";
 import Header from "@/components/Header";
 import MotionEnhancer from "@/components/MotionEnhancer";
@@ -40,7 +41,7 @@ export default function RootLayout({ children }) {
             <nav aria-label="页脚导航 / Footer navigation">
               <a href="/articles">文章 / Articles</a>
               <a href="/paths">路径 / Paths</a>
-              <a href="/discussions">讨论 / Discussions</a>
+              <a href="/practice">练习 / Practice</a>
               <a href="/help">帮助 / Help</a>
               <a href="/privacy">隐私 / Privacy</a>
             </nav>
