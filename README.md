@@ -1,8 +1,41 @@
 # Yiyan Knowledge Base · 译研开放学习手册
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node.js ≥ 20.9](https://img.shields.io/badge/node-%E2%89%A5%2020.9-339933?logo=node.js&logoColor=white)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)
+![中英双语](https://img.shields.io/badge/content-%E4%B8%AD%E8%8B%B1%E5%8F%8C%E8%AF%AD-c8102e)
+
 面向外语研究初学者的开源双语知识网站。包含 **26 篇中英双语笔记、50 个带白话解释与例子的术语、9 条学习路径、10 张方法卡和8道交互情境练习**，覆盖语言学、应用语言学、语料库、翻译、话语分析、统计、研究方法及 AI 基础。可选配置 Supabase 登录、评论回复、收藏和 AI 问答。
 
 **本仓库收录的是专门为公开版原创的学习内容，不包含私密完整知识库、生产数据库、用户记录或生产密钥。** 课堂、翻译和数据例子均为教学示意，不是实际研究结果。文章引用资料可通过文末链接核查，第三方原文不随项目重新授权。
+
+![首页：按学习方向选择入门路径](docs/screenshots/home.png)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/terms.png" alt="术语表：每个术语配白话解释、例子与专业定义"></td>
+    <td width="50%"><img src="docs/screenshots/practice.png" alt="练习页：情境判断题，答完查看解析"></td>
+  </tr>
+  <tr>
+    <td align="center">术语表：白话解释 + 例子，专业定义可展开</td>
+    <td align="center">情境练习：先判断，再看解析</td>
+  </tr>
+</table>
+
+## 一眼看懂
+
+| 内容 | 数量 | 特点 |
+| --- | --- | --- |
+| 双语笔记 | 26 篇 | 中英对照，附小练习与可核查来源 |
+| 术语 | 50 个 | 白话解释、例子、常见误区，支持中英文检索 |
+| 入门方向 | 8 个 | 首页选择方向，每个方向三篇短笔记 |
+| 学习路径 | 9 条 | 按学习目标串联笔记与入口 |
+| 方法卡 | 10 张 | 一次观察、比较或记录的操作步骤 |
+| 情境练习 | 8 道 | 不计时、不上传答案，附解析和关联笔记 |
+
+覆盖方向：语言学、应用语言学、语料库、翻译技术、话语分析、统计、研究方法、AI 基础。
+
+**不需要任何账号或密钥**，`npm ci && npm run demo` 即可在本机浏览全部公开内容；登录、评论、收藏与 AI 问答为可选功能，需要配置你自己的 Supabase。
 
 ## 可以怎样学习
 
@@ -65,6 +98,7 @@ SQL 执行者拥有数据库管理权限；普通用户不能通过网页修改�
 | `data/practiceQuestions.js` | 八道双语情境题、选项、解析与关联文章 |
 | `app/`、`components/`、`lib/` | Next.js 页面、界面组件与业务逻辑 |
 | `supabase/` | 数据库结构和权限 SQL，不含用户数据 |
+| `docs/screenshots/` | README 使用的页面截图（演示模式下截取） |
 
 笔记采用 Markdown 与双语元数据，章节按知识本身安排，不强制固定模板。公开文章清单位于 `data/openLearning/catalog.js`，演示路由和发布检查共用这一清单；新增文章需要显式纳入清单，不能仅通过复制文件开放整个内容目录。
 
@@ -88,6 +122,16 @@ npm run build
 `security:check` 是发布文件与常见密钥的静态检查，不是漏洞扫描器，也不能证明不存在漏洞。上线前仍应测试新数据库的多账号隔离、部署权限、邮件与限流。参阅 [SECURITY.md](SECURITY.md)。
 
 技术栈：Next.js App Router、React、JavaScript、CSS、Markdown、PostgreSQL/Supabase。`package.json` 的 `private: true` 只用于阻止误发布到 npm，不影响 GitHub 代码公开。
+
+## English summary
+
+**Yiyan Knowledge Base** is an open, bilingual (Chinese–English) study handbook for beginners in language and translation research. It ships 26 original bilingual notes, 50 glossary terms with plain-language explanations and examples, 9 learning paths, 10 method cards, and 8 scenario-based practice questions, covering linguistics, applied linguistics, corpus methods, translation technology, discourse analysis, statistics, research methods, and AI basics.
+
+- **Try it locally without any account or key:** `npm ci && npm run demo`, then open http://127.0.0.1:3000.
+- **Run your own instance:** create a fresh Supabase project, apply `supabase/schema.sql`, and fill in `.env.local` from `.env.example` to enable sign-in, comments, favourites, and optional AI Q&A.
+- **Contribute:** write original notes with complete `<!-- zh -->` / `<!-- en -->` sections and verifiable sources, register them in `data/openLearning/catalog.js`, and run `npm run content:verify` and `npm run security:check` before opening a pull request.
+
+Built with Next.js (App Router), React, Markdown, and PostgreSQL/Supabase. Examples in the notes are teaching illustrations, not research findings. The private full knowledge base is not part of this repository.
 
 ## 许可
 

@@ -5,7 +5,8 @@ import { publicArticleFiles } from "../data/openLearning/catalog.js";
 
 const root = process.cwd();
 const ignored = new Set([".git", "node_modules", ".next", ".vercel", ".playwright-cli", ".playwright"]);
-const allowedRoots = new Set(["app", "components", "content", "data", "lib", "public", "scripts", "supabase", "tests"]);
+const allowedRoots = new Set(["app", "components", "content", "data", "docs", "lib", "public", "scripts", "supabase", "tests"]);
+const allowedDocs = new Set(["docs/screenshots/home.png", "docs/screenshots/terms.png", "docs/screenshots/practice.png"]);
 const allowedFiles = new Set([".gitattributes", ".gitignore", ".env.example", "AGENTS.md", "CLAUDE.md", "LICENSE", "README.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md", "jsconfig.json", "next.config.mjs", "package.json", "package-lock.json", "proxy.js"]);
 const allowedAssets = new Set(["public/favicon.svg", "public/fonts/source-serif-4-semibold.ttf", "public/fonts/OFL-Source-Serif-4.txt"]);
 const forbiddenFile = /(?:^|\/)(?:\.env(?:\..+)?|id_rsa|id_ed25519)$|\.(?:log|bundle|zip|bak|dump|pem|key|p12|sqlite|db|map)$/i;
@@ -35,9 +36,10 @@ for (const name of new Set([...files, ...tracked])) {
   if (!allowedFiles.has(name) && !allowedRoots.has(name.split("/")[0])) issues.push(`${name}: not in release allowlist`);
   if (name !== ".env.example" && forbiddenFile.test(name)) issues.push(`${name}: environment, backup, or credential file`);
   if (name.startsWith("public/") && !allowedAssets.has(name)) issues.push(`${name}: unreviewed public asset`);
+  if (name.startsWith("docs/") && !allowedDocs.has(name)) issues.push(`${name}: unreviewed documentation asset`);
   const fullPath = path.join(root, name);
   if (!fs.existsSync(fullPath)) { issues.push(`${name}: tracked file is missing`); continue; }
-  if (name.endsWith(".ttf")) continue;
+  if (name.endsWith(".ttf") || allowedDocs.has(name)) continue;
   const text = fs.readFileSync(fullPath, "utf8");
   const lines = text.split(/\r?\n/);
   lines.forEach((line, index) => {
