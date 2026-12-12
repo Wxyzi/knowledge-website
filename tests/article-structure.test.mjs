@@ -68,5 +68,10 @@ test("the article view does not inject category-wide research templates or cap t
   assert.match(page, /CommentSection/);
   assert.match(page, /FavoriteButton/);
   assert.match(page, /getArticleRelations/);
-  assert.match(page, /article-mobile-outline/);
+  const tools = fs.readFileSync(new URL("../components/NoteReaderTools.jsx", import.meta.url), "utf8");
+  assert.match(page, /<NoteReaderTools headings=\{tableOfContents\}/);
+  assert.match(tools, /<details className="note-outline"/);
+  assert.match(tools, /headings\.map\(heading/);
+  assert.match(tools, /href=\{"#" \+ heading\.id\}/);
+  assert.doesNotMatch(tools, /headings\.slice\(/);
 });

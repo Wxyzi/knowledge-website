@@ -1,5 +1,7 @@
+import { isDemoRequestAllowed } from "@/lib/demoAccess";
+import { areaFilter, HandbookBrowser, HandbookHeading } from "@/components/HandbookCatalog";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Route, Search, UserRound } from "lucide-react";
+import { ArrowRight, ChevronDown, UserRound } from "lucide-react";
 import { categories, getCategoryById } from "@/lib/categories";
 import { getAllArticles } from "@/lib/markdown";
 import { learnerEntrances, learningPaths } from "@/data/learningPaths";
@@ -34,7 +36,7 @@ function getPathCategory(path, articlesBySlug) {
   return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "methods";
 }
 
-function filterHref({ lang, q, category, type, nextType }) {
+function filterHref({ lang, q, category, nextType }) {
   const params = new URLSearchParams();
   params.set("lang", lang);
   params.set("type", nextType);
@@ -45,9 +47,10 @@ function filterHref({ lang, q, category, type, nextType }) {
 
 export default async function PathsPage({ searchParams }) {
   const sp = await searchParams;
+  const demo = isDemoRequestAllowed("/paths", "GET");
   const lang = String(sp?.lang || "zh");
   const identity = String(sp?.identity || "");
-  const q = String(sp?.q || "").trim().toLowerCase();
+  const q = String(sp?.q || "").trim();
   const category = String(sp?.category || "all");
   const type = ["system", "topic", "all"].includes(String(sp?.type)) ? String(sp.type) : "all";
   const requestedPage = Math.max(1, Number.parseInt(String(sp?.page || "1"), 10) || 1);
@@ -80,7 +83,7 @@ export default async function PathsPage({ searchParams }) {
         path.audienceEn,
         ...path.steps.flatMap((step) => [step.titleZh, step.titleEn])
       ].join(" ").toLowerCase();
-      return text.includes(q);
+      return text.includes(q.toLowerCase());
     })
     .sort((a, b) => {
       if (a.id === activePath?.id) return -1;
@@ -94,98 +97,47 @@ export default async function PathsPage({ searchParams }) {
   const visiblePaths = filteredPaths.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <section className="resource-page">
-      <div className="resource-hero card">
-        <span className="badge"><Route size={15} /> Learning Paths</span>
-        <h1>{isZh ? "学习路径" : "Learning Paths"}</h1>
-        <p>
-          {isZh
-              ? "从一个具体目标开始，按顺序读短篇笔记、看例子、完成练习。每条入门路径聚焦一组基础问题，可以按需选择。"
-              : "Start with a concrete goal: read short notes in order, examine examples, and try the exercises. Each introductory path focuses on a small set of foundational questions."}
-        </p>
-        <div className="resource-stat-row">
-          <div><strong>{learningPaths.length}</strong><span>{isZh ? "全部路径" : "All paths"}</span></div>
-          <div><strong>{systemCount}</strong><span>{isZh ? "系统主路径" : "System paths"}</span></div>
-          <div><strong>{topicCount}</strong><span>{isZh ? "专题微路径" : "Focused paths"}</span></div>
-          <div><strong>{articles.length}</strong><span>{isZh ? "关联文章" : "Linked articles"}</span></div>
-        </div>
-      </div>
-
-      <section className="home-section">
-        <div className="section-header">
+    <section className="hb-catalog" lang={isZh ? "zh-CN" : "en"}>
+      <HandbookHeading section="paths" lang={lang} intro={isZh
+        ? "从一个学习目标开始，按顺序阅读笔记、看例子、动手练习。"
+        : "Pick a goal and follow the notes, examples and exercises in order."}>
+        <details className="hb-goals" key={identity}>
+          <summary><UserRound size={16} />{isZh ? "按学习目标推荐" : "Find a path by goal"}<ChevronDown size={15} /></summary>
           <div>
-            <span className="badge"><UserRound size={15} /> {isZh ? "按身份进入" : "Start by Identity"}</span>
-            <h2>{isZh ? "选择与你当前目标最接近的入口" : "Choose the Entrance Closest to Your Goal"}</h2>
-          </div>
-        </div>
-        <div className="advantage-grid">
-          {learnerEntrances.map((item) => (
-            <Link
-              className={`card advantage-card ${item.id === identity ? "active-card" : ""}`}
-              href={withLanguage(`/paths?identity=${item.id}&type=all`, lang)}
-              key={item.id}
-            >
-              <h3>{isZh ? item.labelZh : item.labelEn}</h3>
-              <p>{isZh ? item.noteZh : item.noteEn}</p>
-              <span className="text-link">{isZh ? "查看推荐路径" : "View recommended path"} <ArrowRight size={14} /></span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {activeEntrance && activePath ? (
-        <section className="card panel recommended-path-callout">
-          <div>
-            <span className="badge">{isZh ? "已根据你的身份推荐" : "Recommended for You"}</span>
-            <h2>{isZh ? activePath.titleZh : activePath.titleEn}</h2>
-            <p className="notice">{isZh ? activeEntrance.noteZh : activeEntrance.noteEn}</p>
-          </div>
-          <Link className="primary-button" href={withLanguage(`/articles/${activePath.steps[0].articleSlug}`, lang)}>
-            {isZh ? "从第 1 步开始" : "Start Step 1"} <ArrowRight size={16} />
-          </Link>
-        </section>
-      ) : null}
-
-      <section className="resource-browser">
-        <div className="resource-segments" aria-label={isZh ? "路径类型" : "Path type"}>
-          {[
-            ["system", isZh ? "系统主路径" : "System"],
-            ["topic", isZh ? "专题微路径" : "Focused"],
-            ["all", isZh ? "全部" : "All"]
-          ].map(([value, label]) => (
-            <Link
-              className={type === value ? "active" : ""}
-              href={filterHref({ lang, q, category, type, nextType: value })}
-              key={value}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
-
-        <form className="card resource-filter-bar" action="/paths">
-          <input type="hidden" name="lang" value={lang} />
-          <input type="hidden" name="type" value={type} />
-          <div className="resource-search-field">
-            <Search size={17} />
-            <input name="q" defaultValue={q} placeholder={isZh ? "搜索路径、知识点或研究方向" : "Search paths, topics, or research areas"} />
-          </div>
-          <select name="category" defaultValue={category} aria-label={isZh ? "领域" : "Area"}>
-            {pathCategories.map((item) => (
-              <option value={item.id} key={item.id}>{isZh ? item.zh : item.en}</option>
+            {learnerEntrances.map(item => (
+              <Link key={item.id} href={withLanguage(`/paths?identity=${item.id}&type=all`, lang)}
+                aria-current={item.id === identity ? "page" : undefined}>
+                <strong>{isZh ? item.labelZh : item.labelEn}</strong>
+                <span>{isZh ? item.noteZh : item.noteEn}</span>
+              </Link>
             ))}
-          </select>
-          <button className="primary-button" type="submit"><Search size={16} /> {isZh ? "筛选" : "Filter"}</button>
-        </form>
-
-        <div className="resource-result-head">
-          <div>
-            <strong>{filteredPaths.length}</strong>
-            <span>{isZh ? "条符合条件的路径" : "matching paths"}</span>
           </div>
-          <span>{isZh ? `第 ${currentPage} / ${totalPages} 页` : `Page ${currentPage} of ${totalPages}`}</span>
-        </div>
-      </section>
+        </details>
+        {activeEntrance && activePath && <div className="hb-pick">
+          <span>{isZh ? "推荐路径" : "Suggested path"}</span>
+          <strong>{isZh ? activePath.titleZh : activePath.titleEn}</strong>
+          <Link href={withLanguage(`/articles/${activePath.steps[0].articleSlug}`, lang)}>
+            {isZh ? "从第 1 步开始" : "Start step 1"} <ArrowRight size={16} />
+          </Link>
+        </div>}
+      </HandbookHeading>
+      <HandbookBrowser action="/paths" lang={lang} query={q} hidden={{ type }}
+        placeholder={isZh ? "搜索路径、知识点或方向" : "Search paths or topics"}
+        filters={[areaFilter(pathCategories, category, isZh)]}
+        count={filteredPaths.length} unit={isZh ? "条路径" : "paths"} currentPage={currentPage} totalPages={totalPages}>
+        <nav className="hb-tabs" aria-label={isZh ? "路径类型" : "Path type"}>
+          {[
+            ["all", isZh ? "全部" : "All", learningPaths.length],
+            ["system", isZh ? "系统主路径" : "System", systemCount],
+            ["topic", isZh ? "专题微路径" : "Focused", topicCount]
+          ].map(([value, label, count]) => (
+            <Link key={value} aria-current={type === value ? "page" : undefined}
+              href={filterHref({ lang, q, category, nextType: value })}>
+              {label} <small>{count}</small>
+            </Link>
+          ))}
+        </nav>
+      </HandbookBrowser>
 
       {visiblePaths.length > 0 ? (
         <section className="path-stack">
@@ -196,7 +148,7 @@ export default async function PathsPage({ searchParams }) {
                 <div className="path-detail-header">
                   <div>
                     <div className="meta-row">
-                      <span className="pill">{path.advantage}</span>
+                      <span className="pill">{isZh ? path.advantage : path.pathType === "system" ? "System" : "Focused"}</span>
                       <span className="pill">{isZh ? pathCategory.zh : pathCategory.en}</span>
                     </div>
                     <h2>{isZh ? path.titleZh : path.titleEn}</h2>
@@ -219,21 +171,21 @@ export default async function PathsPage({ searchParams }) {
                         <span className="step-number">{step.order}</span>
                         <div>
                           <strong>{isZh ? step.titleZh : step.titleEn}</strong>
-                          <p>{title}</p>
+                          {title !== (isZh ? step.titleZh : step.titleEn) && <p>{title}</p>}
                         </div>
-                        <CheckCircle2 size={18} />
+                        <ArrowRight size={17} aria-hidden="true" />
                       </Link>
                     );
                   })}
                 </div>
-                <CommentSection
+                {!demo && <CommentSection
                   targetType="path"
                   targetId={path.id}
                   title={isZh ? "路径讨论" : "Path Discussion"}
                   lang={lang}
                   collapsed
                   embedded
-                />
+                />}
               </article>
             );
           })}

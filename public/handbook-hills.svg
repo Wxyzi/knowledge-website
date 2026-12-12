@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 370" width="1600" height="370">
+  <style>
+    @media (max-width: 760px) { #dawn { transform: translate(156px,-32px); } }
+  </style>
+  <defs>
+    <linearGradient id="clouds" x2="0" y2="1">
+      <stop stop-color="#efe3cd"/><stop offset=".56" stop-color="#fff5e4"/><stop offset=".87" stop-color="#fcf4e7"/><stop offset="1" stop-color="#fbfaf6"/>
+    </linearGradient>
+    <linearGradient id="ink" x2="0.15" y2="1">
+      <stop stop-color="#29445c"/><stop offset=".55" stop-color="#466878"/><stop offset="1" stop-color="#bcc9c4"/>
+    </linearGradient>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#759397"/><stop offset=".72" stop-color="#ced6c9"/><stop offset="1" stop-color="#fff3dd"/>
+    </linearGradient>
+    <linearGradient id="lake" x2="0" y2="1">
+      <stop stop-color="#b4c8c5" stop-opacity=".6"/><stop offset="1" stop-color="#fbfaf6" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#d75a39"/><stop offset="1" stop-color="#edaa70"/>
+    </linearGradient>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="11" patternTransform="rotate(32)">
+      <path d="M2 0v10M4 2v4" stroke="#213d53" stroke-width="1.1" opacity=".35"/>
+    </pattern>
+    <filter id="brush" x="-4%" y="-8%" width="108%" height="120%">
+      <feTurbulence baseFrequency=".045 .14" numOctaves="3" result="noise" seed="9"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="rice"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
+    <path id="bird" d="M-8 -3Q-3 -3 0 1Q2 -4 7 -5Q2 -2 0 3Q-3 -1 -8 -3Z" fill="#3d5360"/>
+    <g id="pine" fill="currentColor">
+      <path d="M-1 0L0 -44L1 0M0 -48L-4 -38L-2 -39L-8 -30L-3 -31L-11 -24L-6 -24L-13 -18L-3 -19L-14 -11L-5 -12L-18 -5L0 -9L13 -6L4 -12L14 -10L4 -19L11 -16L4 -23L10 -22L2 -31L8 -30L2 -39L4 -37Z"/>
+    </g>
+    <g id="grove">
+      <use xlink:href="#pine" transform="translate(-34 2) scale(.65)"/>
+      <use xlink:href="#pine" transform="translate(-22 2) scale(.44 .8)"/>
+      <use xlink:href="#pine" transform="translate(-10 2) scale(.75 .54)"/>
+      <use xlink:href="#pine" transform="translate(2 -1) scale(.67 1.1)"/>
+      <use xlink:href="#pine" transform="translate(12 1) scale(.55 .7)"/>
+      <use xlink:href="#pine" transform="translate(24 3) scale(.83)"/>
+      <use xlink:href="#pine" transform="translate(35 1) scale(.5)"/>
+    </g>
+    <path id="ridge" d="M-12 119L26 99L38 103L75 74L91 75L111 57L124 62L153 105L169 108L180 119L194 114L211 137L232 144L251 171L288 198L318 202L353 217L397 207L430 219L469 218L512 237L588 251L-15 262Z"/>
+    <path id="crags" d="M-10 87L25 106L37 102L72 136L95 143L108 160L129 164L155 189L176 185L202 197L219 211L234 208L265 225L277 222L316 249L365 259L416 281L-12 301Z"/>
+    <g id="distance" filter="url(#brush)">
+      <use xlink:href="#ridge" fill="url(#mist)"/>
+      <path fill="url(#hatch)" d="M0 126L91 75L111 57L79 159L106 112L63 200L47 152L8 216ZM119 65L151 112L158 175L142 143L122 195L135 124ZM177 123L209 146L227 192L204 173L207 224L164 193Z"/>
+      <path fill="#ffefd5" opacity=".52" d="M123 67L158 113L174 117L151 123ZM212 146L234 154L288 205L256 188L225 193ZM122 87L125 135L117 126L103 149Z"/>
+    </g>
+    <g id="shore">
+      <g filter="url(#brush)">
+        <use xlink:href="#crags" fill="url(#ink)"/>
+        <use xlink:href="#crags" fill="url(#hatch)"/>
+        <path d="M-10 119L45 118L84 147L63 144L102 195L103 215L62 178L62 200L38 162L9 154L26 207L-9 201ZM120 174L153 203L179 197L221 229L191 217L178 233L160 207L145 234Z" fill="#cfdbcd" opacity=".46"/>
+        <path d="M-2 253L125 229L161 242L193 233L243 246L264 237L338 265L426 284L480 288L-12 310Z" fill="#385664"/>
+      </g>
+      <g color="#304e5e">
+        <use xlink:href="#grove" transform="translate(182 245) scale(.61)"/>
+        <use xlink:href="#grove" transform="translate(258 246) scale(.43 .62)"/>
+        <use xlink:href="#grove" transform="translate(302 261) scale(.6 .45)"/>
+        <use xlink:href="#grove" transform="translate(344 270) scale(.5 .32)"/>
+        <use xlink:href="#grove" transform="translate(396 282) scale(.23 .29)"/>
+      </g>
+    </g>
+    <g id="roof" fill="currentColor">
+      <path d="M-30 0Q-10 0 0 -12Q12 0 30 0L21 4L-21 4Z"/>
+      <path d="M-16 4V15M-12 4V15M-5 4V15M5 4V15M12 4V15M16 4V15" stroke="currentColor" stroke-width="2"/>
+    </g>
+    <g id="wave" fill="#496c76">
+      <path d="M0 0L187 -1L221 0L114 1ZM14 6L144 5L91 6.8ZM103 16L273 15L240 17ZM195 22L329 22L286 23ZM92 29L202 30L133 31Z"/>
+    </g>
+  </defs>
+  <path fill="url(#clouds)" d="M0 0H1600V370H0z"/>
+  <g id="dawn">
+  <circle cx="1265" cy="101" r="36" fill="url(#sun)"/>
+  <g fill="#fff4e2" opacity=".78"><path d="M1129 115L1238 112L1287 116L1474 110L1380 120L1165 118ZM1150 129L1324 124L1351 131Z"/></g>
+  </g>
+  <g opacity=".42">
+    <use xlink:href="#distance" transform="translate(138 53) scale(.89 .76)"/>
+    <use xlink:href="#distance" transform="translate(1480 58) scale(-.87 .74)"/>
+  </g>
+  <use xlink:href="#distance" transform="translate(-37 -8) scale(1.22 1.1)"/>
+  <use xlink:href="#distance" transform="translate(1615 -7) scale(-1.32 1.15)"/>
+  <g fill="#fff1d8" opacity=".7">
+    <path d="M0 215Q188 177 394 218L264 208L174 227L94 220ZM1138 212L1401 194L1600 187L1465 195L1384 211L1243 218Z"/>
+  </g>
+  <g opacity=".82">
+    <use xlink:href="#shore" transform="translate(0 -11)"/>
+    <use xlink:href="#shore" transform="translate(1600 10) scale(-1.1 .91)"/>
+  </g>
+  <path fill="url(#lake)" d="M0 282Q340 286 566 272L804 274L1389 269L1600 282V353H0Z"/>
+  <g color="#354d58" transform="translate(1390 150) scale(.79)">
+    <path d="M0 0V-27M-8 1H8" stroke="currentColor" stroke-width="2"/>
+    <circle cy="-20" r="2.6" fill="currentColor"/>
+    <use xlink:href="#roof" transform="scale(.68)"/>
+    <use xlink:href="#roof" transform="translate(0 13) scale(.76)"/>
+    <use xlink:href="#roof" transform="translate(0 27) scale(.84)"/>
+    <use xlink:href="#roof" transform="translate(0 42) scale(.92)"/>
+    <use xlink:href="#roof" transform="translate(0 59)"/>
+    <path d="M-21 75H21V98H-21Z"/>
+  </g>
+  <g color="#243f51">
+    <path d="M1230 279L1285 269L1348 235L1374 216L1412 211L1464 220L1577 203L1600 177V304Z" fill="currentColor" filter="url(#brush)"/>
+    <use xlink:href="#grove" transform="translate(1354 239) scale(.6 .87)"/>
+    <use xlink:href="#grove" transform="translate(1441 229) scale(1.1 1.45)"/>
+    <use xlink:href="#grove" transform="translate(1512 218) scale(1.1 1.09)"/>
+    <use xlink:href="#grove" transform="translate(1588 206) scale(1.45 1.66)"/>
+    <path d="M0 185L95 242L129 238L231 281L328 291L0 314Z" fill="currentColor" filter="url(#brush)"/>
+    <use xlink:href="#grove" transform="translate(34 232) scale(1.48 1.82)"/>
+    <use xlink:href="#grove" transform="translate(133 257) scale(1.1 1.21)"/>
+    <use xlink:href="#grove" transform="translate(200 276) scale(.92 .62)"/>
+  </g>
+  <g opacity=".42"><use xlink:href="#wave" x="98" y="299"/><use xlink:href="#wave" x="248" y="291"/>
+    <use xlink:href="#wave" transform="translate(1560 296) scale(-1.43 1)"/>
+    <use xlink:href="#wave" transform="translate(1423 286) scale(-.68 1.4)"/>
+  </g>
+  <g transform="translate(1268 297)">
+    <path fill="#203648" d="M-37 -7Q0 0 35 -6L25 1L-26 2Z"/>
+    <path stroke="#593b28" stroke-width="2" d="M0 -60V0"/>
+    <path fill="#b74123" d="M-2 -54Q-23 -35 -26 -11L-2 -9Z"/>
+    <path fill="#d67543" d="M3 -50L17 -12L3 -10Z"/>
+    <path fill="none" stroke="#ffe7bf" opacity=".7" d="M-3 -37L-16 -37M-3 -22L-23 -23M4 -23L12 -23"/>
+    <path fill="#ca7555" opacity=".48" d="M-20 7H13L-14 10L8 13L-8 17L1 20L-8 25L-9 16L-21 13L-8 11Z"/>
+  </g>
+  <use xlink:href="#bird" x="316" y="63"/><use xlink:href="#bird" transform="translate(346 82) scale(1.23) rotate(11)"/>
+  <use xlink:href="#bird" transform="translate(387 71) scale(.81) rotate(-11)"/>
+  <use xlink:href="#bird" transform="translate(416 98) scale(.68)"/>
+  <path fill="#958572" opacity=".108" filter="url(#rice)" d="M0 0H1600V370H0z"/>
+</svg>

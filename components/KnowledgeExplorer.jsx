@@ -7,7 +7,7 @@ import { ArrowRight, ChevronDown, MessageCircleMore, RotateCw, Route } from "luc
 import KnowledgeNoteCard from "@/components/KnowledgeNoteCard";
 import KnowledgeNoteGrid from "@/components/KnowledgeNoteGrid";
 
-export default function KnowledgeExplorer({ fields, articles, recentArticles = articles, lang = "zh" }) {
+export default function KnowledgeExplorer({ fields, articles, recentArticles = articles, lang = "zh", readOnlyDemo = false }) {
   const router = useRouter();
   const [refreshing, startRefresh] = useTransition();
   const [active, setActive] = useState("all");
@@ -19,7 +19,15 @@ export default function KnowledgeExplorer({ fields, articles, recentArticles = a
   const ordered = sort === "recent" ? [...filtered].sort((a, b) => b.date.localeCompare(a.date)) : filtered;
   const visible = ordered.slice(0, limit);
   const selected = fields.find((field) => field.id === active);
-  function changeField(id) { setActive(id); setLimit(16); }
+  function changeField(id, item) {
+    setActive(id);
+    setLimit(16);
+    const row = item.parentElement;
+    if (row.scrollWidth <= row.clientWidth) return;
+    const left = item.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollTo({ left: row.scrollLeft + left - (row.clientWidth - item.clientWidth) / 2,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
   function refreshRecommendations() {
     setLimit(16);
     startRefresh(() => router.refresh());
@@ -34,12 +42,12 @@ export default function KnowledgeExplorer({ fields, articles, recentArticles = a
         </div>
         <nav aria-label={isZh ? "学习与交流" : "Learn and discuss"}>
           <Link href={`/paths?lang=${lang}`}><Route size={16} />{isZh ? "学习路径" : "Paths"}</Link>
-          <Link href={`/discussions?lang=${lang}`}><MessageCircleMore size={16} />{isZh ? "讨论广场" : "Discussions"}</Link>
+          {!readOnlyDemo && <Link href={`/discussions?lang=${lang}`}><MessageCircleMore size={16} />{isZh ? "讨论广场" : "Discussions"}</Link>}
         </nav>
       </div>
       <div className="notes-fields" role="group" aria-label={isZh ? "按领域筛选笔记" : "Filter notes by field"}>
-        <button type="button" aria-pressed={active === "all"} onClick={() => changeField("all")}><span className="note-emoji notes-field-emoji" aria-hidden="true">✨</span>{isZh ? "全部" : "All"}</button>
-        {fields.map((field) => <button key={field.id} type="button" aria-pressed={active === field.id} onClick={() => changeField(field.id)}><span className="note-emoji notes-field-emoji" aria-hidden="true">{field.emoji}</span>{field.title}</button>)}
+        <button type="button" aria-pressed={active === "all"} onClick={event => changeField("all", event.currentTarget)}>{isZh ? "全部" : "All"}</button>
+        {fields.map((field) => <button key={field.id} type="button" aria-pressed={active === field.id} onClick={event => changeField(field.id, event.currentTarget)}>{field.title}</button>)}
       </div>
       <div className="notes-result-heading">
         <p role="status">{refreshing ? (isZh ? "正在更换推荐…" : "Refreshing recommendations…") : selected ? `${selected.title} · ${selected.count} ${isZh ? "篇知识文章" : "articles"}` : (isZh ? "今天，也发现一点新知识" : "A little discovery, every day")}</p>
@@ -48,7 +56,7 @@ export default function KnowledgeExplorer({ fields, articles, recentArticles = a
           <Link href={`/articles?category=${active}&lang=${lang}`}>{isZh ? "全部文章" : "All articles"}<ArrowRight size={14} /></Link>
         </div>
       </div>
-      <KnowledgeNoteGrid>{visible.map((article) => <KnowledgeNoteCard key={article.slug} article={article} lang={lang} />)}</KnowledgeNoteGrid>
+      <KnowledgeNoteGrid>{visible.map((article) => <KnowledgeNoteCard key={article.slug} article={article} lang={lang} readOnlyDemo={readOnlyDemo} />)}</KnowledgeNoteGrid>
       <div className="notes-feed-end">
         {visible.length < ordered.length ? <button className="secondary-button" type="button" onClick={() => setLimit((value) => value + 16)}><ChevronDown size={16} />{isZh ? "再看一些" : "More notes"}</button> : <Link className="secondary-button" href={`/articles?category=${active}&lang=${lang}`}>{isZh ? "去文章库继续发现" : "Explore the article library"}<ArrowRight size={16} /></Link>}
       </div>

@@ -2,6 +2,10 @@ import "./globals.css";
 import "./journal.css";
 import "./notes.css";
 import "./learning.css";
+import "./handbook.css";
+import "./handbook-nav.css";
+import "./handbook-resources.css";
+import "./handbook-reader.css";
 import localFont from "next/font/local";
 import Header from "@/components/Header";
 import MotionEnhancer from "@/components/MotionEnhancer";
@@ -14,6 +18,14 @@ const journalFont = localFont({
   display: "swap",
   preload: false
 });
+
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
+  themeColor: "#fbfaf6"
+};
 
 export const metadata = {
   title: "译研知识库 | Translation Research Knowledge Base",
@@ -36,7 +48,7 @@ export default function RootLayout({ children }) {
           <div className="container journal-footer-inner">
             <div>
             <strong>译研知识库</strong>
-            <p>语言、知识与研究 / Language, Knowledge & Research</p>
+            <p>外语研究开放学习手册 · An open handbook for language research</p>
             </div>
             <nav aria-label="页脚导航 / Footer navigation">
               <a href="/articles">文章 / Articles</a>

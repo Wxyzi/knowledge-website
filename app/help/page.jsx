@@ -1,3 +1,5 @@
+import { HandbookHeading } from "@/components/HandbookCatalog";
+import { isDemoRequestAllowed } from "@/lib/demoAccess";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -7,7 +9,6 @@ import {
   Heart,
   KeyRound,
   Languages,
-  LifeBuoy,
   MessageCircle,
   Route,
   Search,
@@ -16,7 +17,7 @@ import {
 } from "lucide-react";
 
 export const metadata = {
-  title: "WebHelp 使用帮助 | 译研知识库",
+  title: "使用帮助 | 译研知识库",
   description: "译研知识库的站内 WebHelp，帮助用户了解搜索、学习路径、收藏评论、中英文切换和账号安全。"
 };
 
@@ -30,6 +31,7 @@ export default async function HelpPage({ searchParams }) {
   const lang = String(sp?.lang || "zh");
   const isZh = lang !== "en";
 
+  const demo = isDemoRequestAllowed("/help", "GET");
   const quickLinks = [
     {
       icon: BookOpenCheck, href: "/practice",
@@ -171,15 +173,10 @@ export default async function HelpPage({ searchParams }) {
   ];
 
   return (
-    <section className="help-page">
-      <div className="resource-hero card help-hero">
-        <span className="badge"><LifeBuoy size={15} /> WebHelp</span>
-        <h1>{isZh ? "WebHelp 使用帮助" : "WebHelp Center"}</h1>
-        <p>
-          {isZh
-            ? "这里集中说明译研知识库的主要使用方式：如何查找知识、按路径学习、理解知识关联、使用收藏评论，以及管理自己的账号。"
-            : "This help center explains how to find knowledge, follow paths, understand connections, use favorites and discussions, and manage your account."}
-        </p>
+    <section className="hb-catalog help-page" lang={isZh ? "zh-CN" : "en"}>
+      <HandbookHeading section="help" lang={lang} intro={demo
+        ? (isZh ? "公开演示可直接阅读笔记、检索术语和做练习。账号、收藏、评论和 AI 问答需另行配置。" : "Read notes, search terms and practice in the public demo. Accounts, saved items, discussions and AI require separate setup.")
+        : (isZh ? "从第一次检索到按路径学习，查找常用功能的操作步骤。" : "Find instructions for common tasks, from your first search to following a path.")}>
         <div className="hero-actions">
           <Link className="primary-button" href={withLanguage("/paths", lang)}>
             <Route size={16} /> {isZh ? "从学习路径开始" : "Start with Paths"}
@@ -188,7 +185,7 @@ export default async function HelpPage({ searchParams }) {
             <Search size={16} /> {isZh ? "搜索知识点" : "Search Articles"}
           </Link>
         </div>
-      </div>
+      </HandbookHeading>
 
       <section className="home-section">
         <div className="section-header">
@@ -198,7 +195,7 @@ export default async function HelpPage({ searchParams }) {
           </div>
         </div>
         <div className="help-card-grid">
-          {quickLinks.map((item) => {
+          {quickLinks.filter(item => !demo || isDemoRequestAllowed(item.href, "GET")).map((item) => {
             const Icon = item.icon;
             return (
               <Link className="card help-card" href={withLanguage(item.href, lang)} key={item.href}>
@@ -240,7 +237,7 @@ export default async function HelpPage({ searchParams }) {
         </div>
       </section>
 
-      <section className="card panel help-admin-note">
+      {!demo && <section className="card panel help-admin-note">
         <div>
           <span className="badge"><KeyRound size={15} /> Account</span>
           <h2>{isZh ? "账号与个人内容" : "Account and Personal Content"}</h2>
@@ -261,7 +258,7 @@ export default async function HelpPage({ searchParams }) {
             <MessageCircle size={16} /> {isZh ? "常见问题" : "FAQ"}
           </Link>
         </div>
-      </section>
+      </section>}
 
       <section className="home-section" id="faq">
         <div className="section-header">

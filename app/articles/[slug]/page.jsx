@@ -2,7 +2,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import {
   BookOpenCheck,
-  ChevronDown,
+  ArrowLeft,
+  ArrowRight,
+  Clock3,
   ListChecks,
   MessageCircle,
   Route
@@ -11,6 +13,9 @@ import { getAllArticles, getArticleBySlug, getMarkdownHeadings, markdownToHtml, 
 import { getCategoryById } from "@/lib/categories";
 import FavoriteButton from "@/components/FavoriteButton";
 import CommentSection from "@/components/CommentSection";
+import NoteReaderTools from "@/components/NoteReaderTools";
+import { practiceQuestions } from "@/data/practiceQuestions";
+import { isDemoRequestAllowed } from "@/lib/demoAccess";
 import LanguageToggle from "@/components/LanguageToggle";
 import ArticleViewTracker from "@/components/ArticleViewTracker";
 import { getArticleRelations } from "@/data/knowledgeRelations";
@@ -46,11 +51,13 @@ export async function generateMetadata({ params, searchParams }) {
 export default async function ArticlePage({ params, searchParams }) {
   const p = await params;
   const sp = await searchParams;
-  const lang = String(sp?.lang || "zh");
+  const lang = sp?.lang === "en" ? "en" : "zh";
   const isZh = lang !== "en";
   const article = getArticleBySlug(p.slug);
   if (!article) notFound();
 
+  const demo = isDemoRequestAllowed(`/articles/${article.slug}`, "GET");
+  const exercise = practiceQuestions.find(item => item.articleSlug === article.slug);
   const allArticles = getAllArticles();
   const articlesBySlug = new Map(allArticles.map((item) => [item.slug, item]));
   const currentIndex = allArticles.findIndex((item) => item.slug === article.slug);
@@ -134,19 +141,24 @@ export default async function ArticlePage({ params, searchParams }) {
     .map((item) => item.article);
 
   return (
-    <section className="article-page">
+    <section className="article-page handbook-note" id="note-top" lang={isZh ? "zh-CN" : "en"}>
       <article className="card article-body">
-        <div className="meta-row article-meta-strip">
-          <span className="pill">{isZh ? category.zh : category.en}</span>
-          <span className="pill">{isZh ? article.levelZh : article.levelEn}</span>
-          <span className="pill">{isZh ? article.readingTimeZh : article.readingTimeEn}</span>
-          <span className="pill"><BookOpenCheck size={13} />{isZh ? "文章" : "Article"}</span>
-        </div>
-
+        <nav className="note-crumbs" aria-label={isZh ? "笔记导航" : "Note navigation"}>
+          <Link href={`/articles?lang=${lang}`}><ArrowLeft size={16} aria-hidden="true" />{isZh ? "知识笔记" : "All notes"}</Link>
+          <span>{isZh ? category.zh : category.en}</span>
+        </nav>
         <h1 className="article-title">{isZh ? article.titleZh : article.titleEn}</h1>
-        <p className="notice article-byline">{article.author} · {isZh ? "更新于" : "Updated"} {article.date}</p>
+        <div className="article-byline">
+          <span>{article.author}</span>
+          <time dateTime={article.date}>{isZh ? "更新于" : "Updated"} {article.date}</time>
+          <span><Clock3 size={14} aria-hidden="true" />{isZh ? article.readingTimeZh : article.readingTimeEn}</span>
+          <span>{isZh ? article.levelZh : article.levelEn}</span>
+        </div>
+        <section className="article-overview" id="article-overview">
+          <p>{isZh ? article.summaryZh : article.summaryEn}</p>
+        </section>
 
-        <div className="hero-actions">
+        <NoteReaderTools headings={tableOfContents} isZh={isZh}>
           <LanguageToggle
             currentLanguage={lang}
             links={{
@@ -154,25 +166,16 @@ export default async function ArticlePage({ params, searchParams }) {
               en: `/articles/${article.slug}?lang=en`
             }}
           />
-          <Link className="secondary-button" href={`/articles?lang=${lang}`}>{isZh ? "返回列表" : "Back to articles"}</Link>
-        </div>
-
-        <section className="article-overview" id="article-overview">
-          <p>{isZh ? article.summaryZh : article.summaryEn}</p>
-        </section>
-
-        {tableOfContents.length > 0 ? (
-          <details className="article-mobile-outline">
-            <summary><ListChecks size={17} aria-hidden="true" />{isZh ? "本篇内容" : "In this note"}<ChevronDown size={16} aria-hidden="true" /></summary>
-            <nav className="article-toc-list" aria-label={isZh ? "本篇内容" : "In this note"}>
-              {tableOfContents.map((heading) => (
-                <Link className={`toc-depth-${heading.depth}`} href={`#${heading.id}`} key={heading.id}>{heading.text}</Link>
-              ))}
-            </nav>
-          </details>
-        ) : null}
-
+        </NoteReaderTools>
         <div id="article-content" className="markdown" dangerouslySetInnerHTML={{ __html: htmlContent }} />
+
+        {exercise && (
+          <Link className="note-exercise" href={`/practice?lang=${lang}&exercise=${exercise.id}`}>
+            <ListChecks size={22} aria-hidden="true" />
+            <span><small>{isZh ? "情境练习" : "Practice"}</small>{isZh ? exercise.titleZh : exercise.titleEn}</span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+        )}
 
         {pathMemberships.length > 0 ? (
           <section className="article-path-context" id="path-context">
@@ -312,13 +315,13 @@ export default async function ArticlePage({ params, searchParams }) {
           ) : <span />}
         </nav>
 
-        <div id="discussion">
+        {!demo && <div id="discussion">
           <CommentSection
             articleSlug={article.slug}
             title={isZh ? "知识点讨论" : "Article Discussion"}
             lang={lang}
           />
-        </div>
+        </div>}
       </article>
 
       <aside className="side-stack">
@@ -332,7 +335,7 @@ export default async function ArticlePage({ params, searchParams }) {
             {relationGroups.length > 0 || relatedArticles.length > 0 ? (
               <Link href="#learning-links"><Route size={15} /> {isZh ? "继续学习" : "Next Steps"}</Link>
             ) : null}
-            <Link href="#discussion"><MessageCircle size={15} /> {isZh ? "知识点讨论" : "Discussion"}</Link>
+            {!demo && <Link href="#discussion"><MessageCircle size={15} /> {isZh ? "知识点讨论" : "Discussion"}</Link>}
           </div>
         </div>
 
@@ -349,20 +352,20 @@ export default async function ArticlePage({ params, searchParams }) {
           </div>
         ) : null}
 
-        <div className="card panel">
-          <h2 className="panel-title">收藏 Favorite</h2>
+        {!demo && <div className="card panel">
+          <h2 className="panel-title">{isZh ? "收藏" : "Favorite"}</h2>
           <FavoriteButton articleSlug={article.slug} />
-        </div>
+        </div>}
 
-        <ArticleViewTracker
+        {!demo && <ArticleViewTracker
           articleSlug={article.slug}
           articleTitle={isZh ? article.titleZh : article.titleEn}
           category={article.category}
           lang={lang}
-        />
+        />}
 
         <div className="card panel">
-          <h2 className="panel-title">标签 Tags</h2>
+          <h2 className="panel-title">{isZh ? "标签" : "Tags"}</h2>
           <div className="meta-row">
             {article.tags.map((tag) => <Link className="pill" href={`/articles?tag=${encodeURIComponent(tag)}&lang=${lang}`} key={tag}>#{tag}</Link>)}
           </div>

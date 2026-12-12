@@ -1,5 +1,7 @@
+import { isDemoRequestAllowed } from "@/lib/demoAccess";
+import { areaFilter, HandbookBrowser, HandbookHeading } from "@/components/HandbookCatalog";
 import Link from "next/link";
-import { BookOpenText, Search, Sparkles, Tags, X } from "lucide-react";
+import { Sparkles, Tags, X } from "lucide-react";
 import { getAllArticles, getArticlesByCategory, searchArticles } from "@/lib/markdown";
 import { categories } from "@/lib/categories";
 import KnowledgeNoteCard from "@/components/KnowledgeNoteCard";
@@ -30,6 +32,7 @@ function createHref(state, updates = {}) {
 
 export default async function ArticlesPage({ searchParams }) {
   const sp = await searchParams;
+  const demo = isDemoRequestAllowed("/articles", "GET");
   const lang = String(sp?.lang || "zh");
   const q = String(sp?.q || "").trim();
   const requestedCategory = String(sp?.category || "all");
@@ -61,84 +64,35 @@ export default async function ArticlesPage({ searchParams }) {
   const state = { lang, view, category, sort, q, tag };
 
   return (
-    <section className="resource-page article-resource-page">
-      <div className="resource-hero card article-resource-hero">
-        <span className="badge"><BookOpenText size={15} /> Research Articles</span>
-        <h1>{isZh ? "研究知识文章" : "Research Knowledge Articles"}</h1>
-        <p>
-          {isZh
-            ? "按领域、问题和更新时间浏览中英双语知识。2026 研究前沿单独汇集经来源核验的新主题，并通过学习路径、术语和方法卡连接回已有知识体系。"
-            : "Browse bilingual knowledge by field, question, and update date. The 2026 frontier view collects source-checked emerging topics and connects them to existing paths, terms, and method cards."}
-        </p>
-        <div className="resource-stat-row">
-          <div><strong>{allArticles.length}</strong><span>{isZh ? "全部文章" : "All articles"}</span></div>
-          <div><strong>{frontierArticles.length}</strong><span>{isZh ? "2026 前沿" : "2026 frontiers"}</span></div>
-          <div><strong>{articleCategories.length - 1}</strong><span>{isZh ? "知识领域" : "Knowledge areas"}</span></div>
-          <div><strong>{filteredArticles.length}</strong><span>{isZh ? "当前结果" : "Current results"}</span></div>
-        </div>
-      </div>
-
-      <section className="resource-browser">
-        <div className="resource-segments" aria-label={isZh ? "文章视图" : "Article view"}>
-          <Link
-            className={view === "all" ? "active" : ""}
-            href={createHref(state, { view: "all", page: 1 })}
-          >
-            {isZh ? "全部知识" : "All Knowledge"}
-          </Link>
-          <Link
-            className={view === "frontier" ? "active" : ""}
-            href={createHref(state, { view: "frontier", page: 1 })}
-          >
-            <Sparkles size={14} /> {isZh ? "2026 研究前沿" : "2026 Frontiers"}
-          </Link>
-        </div>
-
-        <form className="card resource-filter-bar article-filter-bar" action="/articles">
-          <input type="hidden" name="lang" value={lang} />
-          <input type="hidden" name="view" value={view} />
-          <input type="hidden" name="tag" value={tag} />
-          <div className="resource-search-field">
-            <Search size={17} />
-            <input
-              name="q"
-              defaultValue={q}
-              placeholder={isZh ? "搜索概念、研究问题、方法或标签" : "Search concepts, questions, methods, or tags"}
-            />
-          </div>
-          <select name="category" defaultValue={category} aria-label={isZh ? "知识领域" : "Knowledge area"}>
-            {articleCategories.map((item) => (
-              <option value={item.id} key={item.id}>{isZh ? item.zh : item.en}</option>
-            ))}
-          </select>
-          <select name="sort" defaultValue={sort} aria-label={isZh ? "排序方式" : "Sort order"}>
-            <option value="recent">{isZh ? "最近更新" : "Recently updated"}</option>
-            <option value="title">{isZh ? "按标题排序" : "Title"}</option>
-          </select>
-          <button className="primary-button" type="submit"><Search size={16} /> {isZh ? "筛选" : "Filter"}</button>
-        </form>
-
-        {tag ? (
-          <div className="active-filter-row">
-            <span><Tags size={15} /> {isZh ? "当前标签" : "Active tag"}：{tag}</span>
-            <Link href={createHref(state, { tag: "", page: 1 })}>
-              <X size={15} /> {isZh ? "清除" : "Clear"}
+    <section className="hb-catalog" lang={isZh ? "zh-CN" : "en"}>
+      <HandbookHeading section="articles" lang={lang} intro={isZh
+        ? `按研究领域浏览 ${allArticles.length} 篇双语笔记，也可以直接搜索标题、标签或正文。`
+        : `Browse ${allArticles.length} bilingual notes by subject or search titles, tags and text.`} />
+      <HandbookBrowser action="/articles" lang={lang} query={q} hidden={{ view, tag }}
+        placeholder={isZh ? "搜索概念、问题或标签" : "Search topics or tags"}
+        filters={[areaFilter(articleCategories, category, isZh), {
+          name: "sort", label: isZh ? "排序方式" : "Sort order", value: sort,
+          options: [["recent", isZh ? "最近更新" : "Recently updated"], ["title", isZh ? "按标题排序" : "Title"]]
+        }]}
+        count={filteredArticles.length} unit={isZh ? "篇文章" : "articles"} currentPage={currentPage} totalPages={totalPages}>
+        {(frontierArticles.length > 0 || view === "frontier") && (
+          <nav className="hb-tabs" aria-label={isZh ? "文章视图" : "Article view"}>
+            <Link aria-current={view === "all" ? "page" : undefined} href={createHref(state, { view: "all" })}>
+              {isZh ? "全部知识" : "All articles"}
             </Link>
-          </div>
-        ) : null}
-
-        <div className="resource-result-head">
-          <div>
-            <strong>{filteredArticles.length}</strong>
-            <span>{isZh ? "篇符合条件的文章" : "matching articles"}</span>
-          </div>
-          <span>{isZh ? `第 ${currentPage} / ${totalPages} 页` : `Page ${currentPage} of ${totalPages}`}</span>
-        </div>
-      </section>
+            <Link aria-current={view === "frontier" ? "page" : undefined} href={createHref(state, { view: "frontier" })}>
+              <Sparkles size={14} />{isZh ? "2026 研究前沿" : "2026 Frontiers"}
+            </Link>
+          </nav>
+        )}
+        {tag && <Link className="hb-tag" href={createHref(state, { tag: "" })}>
+          <Tags size={15} />{tag}<X size={14} aria-label={isZh ? "清除标签" : "Clear tag"} />
+        </Link>}
+      </HandbookBrowser>
 
       {visibleArticles.length > 0 ? (
         <KnowledgeNoteGrid className="article-browser-grid">
-          {visibleArticles.map((article) => <KnowledgeNoteCard key={article.slug} article={article} lang={lang} />)}
+          {visibleArticles.map((article) => <KnowledgeNoteCard key={article.slug} article={article} lang={lang} readOnlyDemo={demo} />)}
         </KnowledgeNoteGrid>
       ) : (
         <div className="search-empty-state">

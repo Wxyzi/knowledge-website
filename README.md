@@ -5,22 +5,26 @@
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=next.js)
 ![中英双语](https://img.shields.io/badge/content-%E4%B8%AD%E8%8B%B1%E5%8F%8C%E8%AF%AD-c8102e)
 
-面向外语研究初学者的开源双语知识网站。包含 **26 篇中英双语笔记、50 个带白话解释与例子的术语、9 条学习路径、10 张方法卡和8道交互情境练习**，覆盖语言学、应用语言学、语料库、翻译、话语分析、统计、研究方法及 AI 基础。可选配置 Supabase 登录、评论回复、收藏和 AI 问答。
+面向外语研究初学者的开源双语知识网站。包含 **26 篇中英双语笔记、50 个带白话解释与例子的术语、9 条学习路径、10 张方法卡和 8 道交互情境练习**，覆盖语言学、应用语言学、语料库、翻译、话语分析、统计、研究方法及 AI 基础。可选配置 Supabase 登录、评论回复、收藏和 AI 问答。
 
 **本仓库收录的是专门为公开版原创的学习内容，不包含私密完整知识库、生产数据库、用户记录或生产密钥。** 课堂、翻译和数据例子均为教学示意，不是实际研究结果。文章引用资料可通过文末链接核查，第三方原文不随项目重新授权。
 
-![首页：按学习方向选择入门路径](docs/screenshots/home.png)
+![译研知识库新版首页，展示分区检索、每日一词和情境练习](docs/screenshots/home-handbook.png)
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/terms.png" alt="术语表：每个术语配白话解释、例子与专业定义"></td>
-    <td width="50%"><img src="docs/screenshots/practice.png" alt="练习页：情境判断题，答完查看解析"></td>
-  </tr>
-  <tr>
-    <td align="center">术语表：白话解释 + 例子，专业定义可展开</td>
-    <td align="center">情境练习：先判断，再看解析</td>
+    <td width="33%"><img src="docs/screenshots/navigation-phone.png" alt="手机端上滑打开全部栏目"></td>
+    <td width="33%"><img src="docs/screenshots/terms-phone.png" alt="双语术语、白话解释与例子"></td>
+    <td width="33%"><img src="docs/screenshots/practice-phone.png" alt="情境练习的选项、解析按钮和答题进度"></td>
   </tr>
 </table>
+
+## 使用新版模板
+
+- 在首页切换笔记、术语、研究方法和学习路径的检索范围。每日一词可左右滑动，回看最近七天的词条。
+- 在手机底栏上滑或点「更多」查看全部栏目，点当前标签回到页首。筛选面板可下拉取消。
+- 阅读笔记时可打开章节目录并调整字号。有配套练习的笔记可以直接跳题，答完再回到原文。
+- 修改 `app/handbook.css` 的主题变量即可调整主色、字体和留白。导航、资源列表、阅读与练习样式分别在 `app/handbook-nav.css`、`app/handbook-resources.css` 和 `app/handbook-reader.css`。首页山水图为本地原创矢量图 `public/handbook-hills.svg`。
 
 ## 一眼看懂
 
@@ -130,6 +134,8 @@ npm run build
 - **Try it locally without any account or key:** `npm ci && npm run demo`, then open http://127.0.0.1:3000.
 - **Run your own instance:** create a fresh Supabase project, apply `supabase/schema.sql`, and fill in `.env.local` from `.env.example` to enable sign-in, comments, favourites, and optional AI Q&A.
 - **Contribute:** write original notes with complete `<!-- zh -->` / `<!-- en -->` sections and verifiable sources, register them in `data/openLearning/catalog.js`, and run `npm run content:verify` and `npm run security:check` before opening a pull request.
+
+The responsive template includes a searchable bilingual catalogue, swipe navigation, a seven-day glossary, adjustable reading size and links between notes and exercises. Theme variables live in `app/handbook.css`.
 
 Built with Next.js (App Router), React, Markdown, and PostgreSQL/Supabase. Examples in the notes are teaching illustrations, not research findings. The private full knowledge base is not part of this repository.
 

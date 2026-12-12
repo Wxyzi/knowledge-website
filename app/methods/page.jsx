@@ -1,5 +1,7 @@
+import { isDemoRequestAllowed } from "@/lib/demoAccess";
+import { areaFilter, HandbookBrowser, HandbookHeading } from "@/components/HandbookCatalog";
 import Link from "next/link";
-import { BarChart3, Database, FileQuestion, Search, Wrench } from "lucide-react";
+import { BarChart3, Database, FileQuestion, Route, Tags, Wrench } from "lucide-react";
 import { categories, getCategoryById } from "@/lib/categories";
 import { getAllArticles } from "@/lib/markdown";
 import { researchMethods } from "@/data/researchMethods";
@@ -28,8 +30,9 @@ function difficultyGroup(method) {
 
 export default async function MethodsPage({ searchParams }) {
   const sp = await searchParams;
+  const demo = isDemoRequestAllowed("/methods", "GET");
   const lang = String(sp?.lang || "zh");
-  const q = String(sp?.q || "").trim().toLowerCase();
+  const q = String(sp?.q || "").trim();
   const category = String(sp?.category || "all");
   const difficulty = ["all", "beginner", "intermediate", "advanced", "research"].includes(String(sp?.difficulty))
     ? String(sp.difficulty)
@@ -63,7 +66,7 @@ export default async function MethodsPage({ searchParams }) {
         method.limitationZh,
         method.limitationEn,
         ...method.tools
-      ].join(" ").toLowerCase().includes(q);
+      ].join(" ").toLowerCase().includes(q.toLowerCase());
     })
     .sort((a, b) => {
       if (a.methodCategory !== b.methodCategory) return a.methodCategory.localeCompare(b.methodCategory);
@@ -74,57 +77,28 @@ export default async function MethodsPage({ searchParams }) {
   const visibleMethods = filteredMethods.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   return (
-    <section className="resource-page">
-      <div className="resource-hero card">
-        <span className="badge"><BarChart3 size={15} /> Research Methods</span>
-        <h1>{isZh ? "研究方法库" : "Research Method Library"}</h1>
-        <p>
-          {isZh
-            ? "围绕“适合回答什么问题、需要什么数据、怎样执行、结论有什么边界”组织方法卡，并连接到完整知识文章。"
-            : "Method cards are organized around suitable questions, required data, execution, and claim boundaries, with links to complete articles."}
-        </p>
-        <div className="hero-actions">
-          <Link className="primary-button" href={withLanguage("/paths?type=system&category=methods", lang)}>{isZh ? "进入研究方法主路径" : "Open method path"}</Link>
-          <Link className="secondary-button" href={withLanguage("/terms?category=methods", lang)}>{isZh ? "查看方法术语" : "View method terms"}</Link>
-        </div>
-        <div className="resource-stat-row">
-          <div><strong>{researchMethods.length}</strong><span>{isZh ? "方法卡" : "Method cards"}</span></div>
-          <div><strong>{methodCategories.length - 1}</strong><span>{isZh ? "覆盖领域" : "Areas covered"}</span></div>
-          <div><strong>{enrichedMethods.filter((method) => method.difficultyGroup === "beginner").length}</strong><span>{isZh ? "入门方法" : "Beginner methods"}</span></div>
-          <div><strong>{enrichedMethods.filter((method) => method.difficultyGroup === "research").length}</strong><span>{isZh ? "研究进阶" : "Research level"}</span></div>
-        </div>
-      </div>
-
-      <section className="resource-browser">
-        <form className="card resource-filter-bar method-filter-bar" action="/methods">
-          <input type="hidden" name="lang" value={lang} />
-          <div className="resource-search-field">
-            <Search size={17} />
-            <input name="q" defaultValue={q} placeholder={isZh ? "搜索问题、数据、工具或方法" : "Search questions, data, tools, or methods"} />
-          </div>
-          <select name="category" defaultValue={category} aria-label={isZh ? "领域" : "Area"}>
-            {methodCategories.map((item) => (
-              <option value={item.id} key={item.id}>{isZh ? item.zh : item.en}</option>
-            ))}
-          </select>
-          <select name="difficulty" defaultValue={difficulty} aria-label={isZh ? "难度" : "Difficulty"}>
-            <option value="all">{isZh ? "全部难度" : "All levels"}</option>
-            <option value="beginner">{isZh ? "入门" : "Beginner"}</option>
-            <option value="intermediate">{isZh ? "中级" : "Intermediate"}</option>
-            <option value="advanced">{isZh ? "高级" : "Advanced"}</option>
-            <option value="research">{isZh ? "研究进阶" : "Research level"}</option>
-          </select>
-          <button className="primary-button" type="submit"><Search size={16} /> {isZh ? "筛选" : "Filter"}</button>
-        </form>
-
-        <div className="resource-result-head">
-          <div>
-            <strong>{filteredMethods.length}</strong>
-            <span>{isZh ? "张符合条件的方法卡" : "matching method cards"}</span>
-          </div>
-          <span>{isZh ? `第 ${currentPage} / ${totalPages} 页` : `Page ${currentPage} of ${totalPages}`}</span>
-        </div>
-      </section>
+    <section className="hb-catalog" lang={isZh ? "zh-CN" : "en"}>
+      <HandbookHeading section="methods" lang={lang} intro={isZh
+        ? "按问题选方法，查看所需数据、操作工具、适用场景和局限。"
+        : "Choose a method by question and check its data, tools, uses and limits."}>
+        <nav className="hb-related" aria-label={isZh ? "相关资源" : "Related resources"}>
+          <Link href={withLanguage("/paths?type=system&category=methods", lang)}><Route size={16} />{isZh ? "方法学习路径" : "Method path"}</Link>
+          <Link href={withLanguage("/terms?category=methods", lang)}><Tags size={16} />{isZh ? "方法术语" : "Method terms"}</Link>
+        </nav>
+      </HandbookHeading>
+      <HandbookBrowser action="/methods" lang={lang} query={q}
+        placeholder={isZh ? "搜索问题、工具或方法" : "Search tools or methods"}
+        filters={[areaFilter(methodCategories, category, isZh), {
+          name: "difficulty", value: difficulty, label: isZh ? "难度" : "Difficulty",
+          options: [
+            ["all", isZh ? "全部难度" : "All levels"],
+            ["beginner", isZh ? "入门" : "Beginner"],
+            ["intermediate", isZh ? "中级" : "Intermediate"],
+            ["advanced", isZh ? "高级" : "Advanced"],
+            ["research", isZh ? "研究进阶" : "Research level"]
+          ]
+        }]}
+        count={filteredMethods.length} unit={isZh ? "张方法卡" : "methods"} currentPage={currentPage} totalPages={totalPages} />
 
       {visibleMethods.length > 0 ? (
         <div className="method-grid">
@@ -167,14 +141,14 @@ export default async function MethodsPage({ searchParams }) {
                 <Link className="text-link" href={withLanguage(`/articles/${method.articleSlug}`, lang)}>
                   {isZh ? "阅读方法知识点" : "Read method article"} <span aria-hidden="true">›</span>
                 </Link>
-                <CommentSection
+                {!demo && <CommentSection
                   targetType="method"
                   targetId={method.id}
                   title={isZh ? "方法讨论" : "Method Discussion"}
                   lang={lang}
                   collapsed
                   embedded
-                />
+                />}
               </article>
             );
           })}

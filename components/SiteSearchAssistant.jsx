@@ -352,6 +352,7 @@ export default function SiteSearchAssistant({
           <input
             type="search"
             className="search-box site-search-input"
+            enterKeyHint="search"
             maxLength={600}
             value={query}
             onChange={(event) => setQuery(event.target.value)}

@@ -4,62 +4,77 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BarChart3,
-  BookOpen,
-  Clock,
-  ChevronDown,
-  Compass,
-  LibraryBig,
-  Route,
-  Search,
-  Heart,
-  LifeBuoy,
-  Info,
-  Menu,
-  MessageCircleMore,
-  Sparkles,
-  Settings,
-  Tags,
-  Wrench,
-  X
+  BarChart3, BookOpen, ChartNoAxesColumn, ChevronDown, Clock, Compass,
+  Heart, Info, LifeBuoy, ListChecks, MessageCircleMore, Route, Search,
+  Settings, ShieldCheck, Tags, UserRound, Wrench
 } from "lucide-react";
 import AuthButton from "@/components/AuthButton";
 import GlobalLanguageToggle from "@/components/GlobalLanguageToggle";
+import HandbookDock from "@/components/HandbookDock";
 import { createClient, getBrowserSupabaseConfig, hasSupabaseConfig } from "@/lib/supabase/client";
+
+const primary = [
+  ["/", Compass, "首页", "Home"],
+  ["/articles", BookOpen, "知识笔记", "Notes", "笔记"],
+  ["/terms", Tags, "术语表", "Terms", "术语"],
+  ["/practice", ListChecks, "动手练习", "Practice", "练习"]
+];
+
+const paths = ["/paths", Route, "学习路径", "Paths"];
+const resources = [
+  ["/methods", ChartNoAxesColumn, "研究方法", "Methods"],
+  ["/tools", Wrench, "工具教程", "Tools"],
+  ["/search", Search, "站内检索", "Search"],
+  ["/help", LifeBuoy, "使用帮助", "Help"],
+  ["/privacy", ShieldCheck, "隐私说明", "Privacy"]
+];
+const personal = [
+  ["/favorites", Heart, "我的收藏", "Saved"],
+  ["/discussions", MessageCircleMore, "讨论广场", "Discuss"],
+  ["/ai-history", Clock, "问答记录", "AI history"],
+  ["/account", UserRound, "个人中心", "Account"]
+];
+const admin = [
+  ["/admin", BookOpen, "后台说明", "Admin guide"],
+  ["/admin/analytics", BarChart3, "学习数据", "Analytics"],
+  ["/admin/ai-history", MessageCircleMore, "问答审阅", "AI review"],
+  ["/settings", Settings, "网站设置", "Settings"],
+  ["/changelog", Clock, "更新记录", "Updates"],
+  ["/about", Info, "关于译研", "About"]
+];
 
 export default function Header({ readOnlyDemo = false }) {
   const pathname = usePathname();
-  const headerRef = useRef(null);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const desktopMenu = useRef(null);
   const [language, setLanguage] = useState("zh");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const isZh = language !== "en";
   const canBrowse = isLoggedIn || readOnlyDemo;
+  const more = isZh ? "更多" : "More";
+  const search = isZh ? "搜索" : "Search";
 
   useEffect(() => {
-    const closeMenus = (event) => {
-      const header = headerRef.current;
-      if (!header) return;
-      if (event.type === "keydown" && event.key !== "Escape") return;
-      if (event.type === "pointerdown" && header.contains(event.target)) return;
-      const focusedGroup = document.activeElement?.closest("details[open]");
-      header.querySelectorAll("details[open]").forEach((element) => element.removeAttribute("open"));
-      if (event.type === "keydown") focusedGroup?.querySelector("summary")?.focus();
-      setMenuOpen(false);
-    };
-    document.addEventListener("pointerdown", closeMenus);
-    document.addEventListener("keydown", closeMenus);
+    const menu = desktopMenu.current;
+    if (!menu) return;
+    menu.open = false;
+    function dismiss(event) {
+      if (!menu.open) return;
+      if (event.type === "keydown") {
+        if (event.key !== "Escape") return;
+        menu.querySelector("summary").focus();
+      } else if (menu.contains(event.target)) return;
+      menu.open = false;
+    }
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", dismiss);
     return () => {
-      document.removeEventListener("pointerdown", closeMenus);
-      document.removeEventListener("keydown", closeMenus);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", dismiss);
     };
-  }, []);
-
-  useEffect(() => {
-    setMenuOpen(false);
-    headerRef.current?.querySelectorAll("details[open]").forEach((element) => element.removeAttribute("open"));
-  }, [pathname, language]);
+  }, [canBrowse, pathname, language]);
 
   useEffect(() => {
     let active = true;
@@ -110,102 +125,69 @@ export default function Header({ readOnlyDemo = false }) {
     };
   }, []);
 
-  function withLanguage(path) {
-    const separator = path.includes("?") ? "&" : "?";
-    return `${path}${separator}lang=${language}`;
+  const href = (path) => path + "?lang=" + language;
+  const active = (path) => pathname === path ||
+    (path === "/articles" && pathname.startsWith("/articles/")) ||
+    (path === "/ai-history" && pathname.startsWith("/ai-chat/"));
+
+  function link([path, Icon, zh, en], withIcon = false) {
+    return (
+      <Link key={path} href={href(path)} aria-current={active(path) ? "page" : undefined}
+        onClick={() => { if (desktopMenu.current) desktopMenu.current.open = false; }}>
+        {withIcon && <Icon size={17} aria-hidden="true" />}{isZh ? zh : en}
+      </Link>
+    );
   }
 
-  function closeNavigation() {
-    setMenuOpen(false);
-    headerRef.current?.querySelectorAll("details[open]").forEach((element) => element.removeAttribute("open"));
-  }
-
-  function navLink(path, label, Icon) {
-    const active = path === "/" ? pathname === "/" : pathname === path || pathname.startsWith(`${path}/`);
-    return <Link key={path} href={withLanguage(path)} aria-current={active ? "page" : undefined} onClick={closeNavigation}>{Icon ? <Icon size={15} /> : null}{label}</Link>;
-  }
+  const groups = [
+    [isZh ? "学习资源" : "Resources", resources],
+    ...(isLoggedIn ? [[isZh ? "我的研究" : "My research", personal]] : []),
+    ...(isAdmin ? [[isZh ? "管理" : "Administration", admin]] : [])
+  ];
 
   return (
-    <header className={`header journal-header notes-header ${canBrowse ? "has-account" : ""}`} ref={headerRef}>
+    <header className="handbook-header" lang={isZh ? "zh-CN" : "en"}>
       <a className="skip-link" href="#main-content">{isZh ? "跳至正文" : "Skip to content"}</a>
-      <div className="container header-inner">
-        <Link href={withLanguage("/")} className="brand">
-          <div className="logo"><BookOpen size={22} /></div>
-          <div>
-          <p className="brand-title">{isZh ? "译研知识库" : "Yiyan Knowledge Base"}</p>
-          <p className="brand-subtitle">{isZh ? "让知识，连接起来" : "Ideas connect here"}</p>
-          </div>
+      <div className="container handbook-top">
+        <Link href={href("/")} className="handbook-brand">
+          <span><BookOpen size={20} strokeWidth={1.8} aria-hidden="true" /></span>
+          {isZh ? "译研知识库" : <>Yiyan<span className="handbook-full-name">&nbsp;Knowledge Base</span></>}
         </Link>
 
-        {canBrowse ? <form className="notes-header-search" action="/search" role="search" aria-label={isZh ? "快捷检索" : "Quick search"}>
-          <input type="hidden" name="lang" value={language} />
-          <input type="search" name="q" aria-label={isZh ? "搜索知识" : "Search knowledge"} placeholder={isZh ? "搜索感兴趣的知识" : "Find something to explore"} maxLength={600} />
-          <button type="submit" aria-label={isZh ? "搜索" : "Search"} title={isZh ? "搜索" : "Search"}><Search size={20} /></button>
-        </form> : null}
-
-        <button
-          className="menu-button"
-          type="button"
-          aria-label={isZh ? (menuOpen ? "关闭菜单" : "打开菜单") : (menuOpen ? "Close menu" : "Open menu")}
-          aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
-          onClick={() => setMenuOpen((value) => !value)}
-        >
-          {menuOpen ? <X size={20} /> : <Menu size={20} />}
-        </button>
-
-        <nav id="primary-navigation" className={`nav journal-nav ${menuOpen ? "open" : ""}`} aria-label={isZh ? "主导航" : "Main navigation"}>
-          {canBrowse ? (
-            <>
-              {navLink("/", isZh ? "发现" : "Discover", Compass)}
-              {navLink("/articles", isZh ? "知识文章" : "Articles", BookOpen)}
-              {navLink("/paths", isZh ? "学习路径" : "Paths", Route)}
-              <details className="journal-nav-group">
-                <summary><LibraryBig size={18} />{isZh ? "研究资源" : "Resources"}<ChevronDown size={14} /></summary>
-                <div className="journal-nav-dropdown">
-                  {navLink("/terms", isZh ? "术语表" : "Terminology", Tags)}
-                  {navLink("/practice", isZh ? "动手练习" : "Practice", BookOpen)}
-                  {navLink("/methods", isZh ? "研究方法" : "Methods", BarChart3)}
-                  {navLink("/tools", isZh ? "工具教程" : "Tools", Wrench)}
-                  {navLink("/search", isZh ? "智能检索" : "AI Search", Sparkles)}
-                  {navLink("/help", isZh ? "使用帮助" : "Help", LifeBuoy)}
-                </div>
-              </details>
-              {isLoggedIn ? navLink("/discussions", isZh ? "讨论" : "Discussions", MessageCircleMore) : null}
-              {isLoggedIn ? <details className="journal-nav-group">
-                <summary><Heart size={18} />{isZh ? "我的研究" : "My research"}<ChevronDown size={14} /></summary>
-                <div className="journal-nav-dropdown">
-                  {navLink("/favorites", isZh ? "我的收藏" : "Favorites", Heart)}
-                  {navLink("/ai-history", isZh ? "问答记录" : "AI History", Clock)}
-                </div>
-              </details> : null}
-            </>
-          ) : null}
-          {isAdmin ? (
-            <details className="journal-nav-group">
-              <summary>{isZh ? "管理" : "Admin"}<ChevronDown size={14} /></summary>
-              <div className="journal-nav-dropdown">
-                {navLink("/about", isZh ? "关于" : "About", Info)}
-                {navLink("/admin", isZh ? "后台说明" : "Admin guide", Settings)}
-                {navLink("/admin/analytics", isZh ? "学习数据" : "Analytics", BarChart3)}
-                {navLink("/admin/ai-history", isZh ? "问答审阅" : "AI Review", MessageCircleMore)}
-                {navLink("/changelog", isZh ? "更新记录" : "Updates", Clock)}
-                {navLink("/settings", isZh ? "设置" : "Settings", Settings)}
+        {canBrowse && <>
+          <nav className="handbook-rail" aria-label={isZh ? "主导航" : "Main navigation"}>
+            {primary.map(item => link(item))}
+            {link(paths)}
+            <details ref={desktopMenu}>
+              <summary>{more}<ChevronDown size={14} aria-hidden="true" /></summary>
+              <div className="handbook-popover">
+                {groups.map(([label, items]) => (
+                  <div key={label} role="group" aria-label={label}>
+                    {groups.length > 1 && <strong>{label}</strong>}
+                    {items.map(item => link(item, true))}
+                  </div>
+                ))}
               </div>
             </details>
-          ) : null}
-        </nav>
-        <div className="nav journal-account-actions">
+          </nav>
+          <form className="handbook-find" action="/search" role="search" aria-label={search}>
+            <input type="hidden" name="lang" value={language} />
+            <input enterKeyHint="search" type="search" name="q" maxLength={600} aria-label={search}
+              placeholder={isZh ? "搜索笔记全文" : "Search notes"} />
+            <button type="submit" aria-label={search}><Search size={18} aria-hidden="true" /></button>
+          </form>
+          <Link href={href("/search")} className="handbook-search-link" aria-label={search}>
+            <Search size={21} aria-hidden="true" />
+          </Link>
+        </>}
+
+        <div className="handbook-actions nav">
           <GlobalLanguageToggle onChange={setLanguage} />
-          <AuthButton />
+          {!readOnlyDemo && <AuthButton key={language} />}
         </div>
+        {canBrowse && <HandbookDock language={language} primary={primary} paths={paths}
+          groups={groups} active={active} pathname={pathname} />}
       </div>
-      {canBrowse ? <nav className="notes-mobile-nav" aria-label={isZh ? "快捷导航" : "Quick navigation"}>
-        {navLink("/", isZh ? "发现" : "Discover", Compass)}
-        {navLink("/articles", isZh ? "知识" : "Articles", BookOpen)}
-        {isLoggedIn ? navLink("/discussions", isZh ? "讨论" : "Discuss", MessageCircleMore) : navLink("/paths", isZh ? "路径" : "Paths", Route)}
-        {isLoggedIn ? navLink("/favorites", isZh ? "收藏" : "Saved", Heart) : navLink("/terms", isZh ? "术语" : "Terms", Tags)}
-      </nav> : null}
     </header>
   );
 }

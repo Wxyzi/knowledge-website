@@ -6,9 +6,15 @@ import { publicArticleFiles } from "../data/openLearning/catalog.js";
 const root = process.cwd();
 const ignored = new Set([".git", "node_modules", ".next", ".vercel", ".playwright-cli", ".playwright"]);
 const allowedRoots = new Set(["app", "components", "content", "data", "docs", "lib", "public", "scripts", "supabase", "tests"]);
-const allowedDocs = new Set(["docs/screenshots/home.png", "docs/screenshots/terms.png", "docs/screenshots/practice.png"]);
+const allowedDocs = new Set([
+  "docs/screenshots/home.png", "docs/screenshots/terms.png", "docs/screenshots/practice.png",
+  "docs/screenshots/home-handbook.png",
+  "docs/screenshots/navigation-phone.png",
+  "docs/screenshots/terms-phone.png",
+  "docs/screenshots/practice-phone.png"
+]);
 const allowedFiles = new Set([".gitattributes", ".gitignore", ".env.example", "AGENTS.md", "CLAUDE.md", "LICENSE", "README.md", "SECURITY.md", "THIRD_PARTY_NOTICES.md", "jsconfig.json", "next.config.mjs", "package.json", "package-lock.json", "proxy.js"]);
-const allowedAssets = new Set(["public/favicon.svg", "public/fonts/source-serif-4-semibold.ttf", "public/fonts/OFL-Source-Serif-4.txt"]);
+const allowedAssets = new Set(["public/favicon.svg", "public/handbook-hills.svg", "public/fonts/source-serif-4-semibold.ttf", "public/fonts/OFL-Source-Serif-4.txt"]);
 const forbiddenFile = /(?:^|\/)(?:\.env(?:\..+)?|id_rsa|id_ed25519)$|\.(?:log|bundle|zip|bak|dump|pem|key|p12|sqlite|db|map)$/i;
 const rules = [
   ["private-key", /-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----/],
